@@ -1,0 +1,51 @@
+================================================================================
+JUANTREEPH — DEMO USERS
+================================================================================
+
+All demo accounts use the same password: Demo1234!
+
+Run `npm run db:seed` to create or reset these users in the database.
+
+
+ADMIN (Web dashboard — http://localhost:3000)
+---------------------------------------------
+Email:    admin@juantreeph.ph
+Password: Demo1234!
+Name:     Juan Tree Admin
+Role:     ADMIN
+
+
+INVESTOR (Mobile app — investor dashboard)
+------------------------------------------
+Email:    investor@juantreeph.ph
+Password: Demo1234!
+Name:     Brynn Santos
+Role:     INVESTOR
+
+
+STEWARD (Mobile app — steward dashboard)
+----------------------------------------
+Email:    maria@juantreeph.ph
+Password: Demo1234!
+Name:     Maria Steward
+Role:     STEWARD
+
+
+REGULAR USER (Mobile app — Plant Doctor only)
+---------------------------------------------
+Email:    user@juantreeph.ph
+Password: Demo1234!
+Name:     Ana Plant Doctor
+Role:     USER
+
+
+INVESTOR ACCESS CODES (for regular users to upgrade to INVESTOR)
+----------------------------------------------------------------
+Code:              INVEST-2026-DEMO
+Assigned email:    (any regular user)
+
+Code:              INVEST-BRYNN-01
+Assigned email:    brynn@example.com
+
+Note: Email-bound codes only work when the logged-in account uses that exact
+email address.

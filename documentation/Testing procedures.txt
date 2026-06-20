@@ -1,0 +1,377 @@
+================================================================================
+JUANTREEPH — TESTING PROCEDURES
+================================================================================
+
+How to share this prototype with testers. JuanTreePH includes:
+  - Mobile app (Expo React Native)
+  - Admin web dashboard (Vue + Vite)
+  - API (Express + Prisma)
+  - MySQL database (Docker)
+  - AI service (Plant Doctor — Python FastAPI)
+
+Choose the option that fits your tester. See Users.txt for demo login credentials.
+
+
+================================================================================
+RECOMMENDED SETUP (READ THIS FIRST)
+================================================================================
+
+Pick the path that matches who is testing and whether they need to run the app
+on their own phone without your laptop.
+
+  Goal                              Recommended path
+  ----                              ----------------
+  Non-tech teacher runs app alone   Option 3 + Option 4 (hosted API + preview APK)
+  Live demo in class with you       Option 1 (your laptop + same Wi-Fi)
+  Developer / classmate sets up     Option 2 (repo + README)
+  You iterating on code daily       Dev build (development profile) — see below
+
+--- Dev build vs preview build (mobile) ---
+
+  Profile        Use for                         Teacher can use alone?
+  -------        -------                         ------------------------
+  development    Your daily coding (expo-dev-client)   NO — needs your PC + Metro
+  preview        Handoff / remote testers (standalone APK)  YES — if API is hosted
+  production     App store release                 YES — if API is hosted
+
+A development build is NOT a finished app. It is a custom shell that loads
+JavaScript from your dev machine while Metro is running. Do not send a dev
+build link to someone who expects to open the app at home without you online.
+
+--- Recommended handoff for non-technical testers (e.g. teacher) ---
+
+  YOU DO ONCE:
+    1. Deploy MySQL + API (and AI service if testing Plant Doctor) — Option 3
+    2. Run migrations + seed on hosted DB: npm run db:seed
+    3. Set EAS environment variables for the preview profile (Expo dashboard
+       or eas.json env block):
+         EXPO_PUBLIC_API_URL=https://your-api.example.com
+         EXPO_PUBLIC_AI_URL=https://your-ai.example.com   (optional)
+    4. Build a preview APK:
+         cd apps/mobile
+         npx eas build --profile preview --platform android
+       (Monorepo: use scripts/eas-build.ps1 or set EAS_NO_VCS=1 and
+        EAS_PROJECT_ROOT to the repo root — see Option 4.)
+
+  SEND THE TESTER ONLY:
+    1. Preview APK install link from Expo (expo.dev build page)
+    2. One-page login card (password Demo1234! + emails from Users.txt)
+    3. Short scope note (what to try: login, investor trees, steward map, etc.)
+
+  DO NOT SEND for a "just run the app" handoff:
+    - The whole project folder / node_modules
+    - A development-build APK without your laptop running
+    - localhost URLs (they only work on your machine)
+
+  Example message to tester:
+
+    JuanTreePH — Android test app
+    1. Open this link on your phone and install: [preview APK link]
+    2. Open JuanTreePH and log in:
+         Email: investor@juantreeph.ph
+         Password: Demo1234!
+       (Other accounts in Users.txt)
+    3. Try: Home, Trees, Map. No computer or Wi-Fi setup needed.
+
+EAS project: @xai10/juantreeph (https://expo.dev/accounts/xai10/projects/juantreeph)
+
+
+================================================================================
+OPTION 1: SAME ROOM / SAME WI-FI (FASTEST — LIVE DEMO WITH YOU PRESENT)
+================================================================================
+
+Best for: Quick demos in class when you stay with the tester and keep your
+laptop running. Not suitable if they take the app home and use it alone.
+
+Steps:
+  1. Run everything locally (start-dev.bat seeds demo users automatically):
+       - API:         http://localhost:3001
+       - Admin:       http://localhost:3000
+       - AI service:  http://localhost:8000
+       - Mobile:      Expo dev server (npm start in apps/mobile)
+
+  2. Share Users.txt — demo accounts use password Demo1234!
+
+  3. For mobile on a physical phone (same Wi-Fi):
+     a) Dev build already installed: run npm start in apps/mobile; open the
+        JuanTreePH dev client on the phone (same network as your PC).
+     b) Or set in apps/mobile/.env before a preview/dev rebuild:
+          EXPO_PUBLIC_API_URL=http://YOUR_LAN_IP:3001
+          EXPO_PUBLIC_AI_URL=http://YOUR_LAN_IP:8000
+        Use your PC's LAN IP, not localhost.
+
+  4. Admin testers on the same network can open:
+       http://YOUR_LAN_IP:3000
+
+Limitation: Only works while your machine is running and reachable on the network.
+
+
+================================================================================
+OPTION 2: SHARE THE REPO (TECHNICAL TESTERS)
+================================================================================
+
+Best for: Developers or QA who can install Node, Docker, etc.
+
+Send them:
+  - Git repo access (GitHub/GitLab), or a ZIP (exclude node_modules)
+  - README.md setup steps
+  - Users.txt for login credentials
+
+They run:
+  docker compose up -d
+  npm install
+  npm run db:generate
+  npm run db:push
+  npm run db:seed
+  npm run dev:api
+  npm run dev:admin
+  npm run dev:mobile
+
+Plus the AI service if testing Plant Doctor:
+  cd apps/ai-service
+  .venv\Scripts\activate
+  uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+Include in your message:
+  - Prerequisites: Node 20+, Docker, npm
+  - Which parts to test (admin / investor / steward / Plant Doctor)
+  - Demo accounts from Users.txt
+  - Known gaps or "don't test this yet" notes
+
+
+================================================================================
+OPTION 3: HOSTED DEMO (NON-TECHNICAL REMOTE TESTERS) — RECOMMENDED BACKEND
+================================================================================
+
+Best for: Teachers, clients, or stakeholders who should not install Node,
+Docker, or run start-dev.bat. Required before sending a preview APK they can
+use on their own.
+
+Deploy the backend once; everyone uses public URLs.
+
+  Component              Suggested hosting
+  ---------              -----------------
+  MySQL                  Railway, PlanetScale, or managed MySQL
+  API (apps/api)         Railway, Render, Fly.io
+  Admin (apps/admin-web) Vercel, Netlify, or static hosting after build
+  AI service             Railway / Render (optional — Plant Doctor only)
+  Mobile                 EAS preview build (Option 4)
+
+After deploy:
+  1. Set DATABASE_URL on the host, then run:
+       npm run db:generate
+       npm run db:push          (or migrate)
+       npm run db:seed
+  2. Point admin at hosted API: VITE_API_URL=https://your-api.example.com
+  3. Before mobile preview build, set (EAS env or eas.json):
+       EXPO_PUBLIC_API_URL=https://your-api.example.com
+       EXPO_PUBLIC_AI_URL=https://your-ai.example.com
+
+Note: No production deploy config exists in the repo yet — set up hosting once,
+then testers only need the APK link and login credentials.
+
+
+================================================================================
+OPTION 4: MOBILE APP FOR TESTERS (EAS PREVIEW BUILD) — RECOMMENDED APK
+================================================================================
+
+Best for: Remote testers (including non-technical teachers) who need the real
+mobile app on their Android phone. Pair with Option 3 so the API is public.
+
+Use the preview profile — NOT development (dev client requires Metro on your PC).
+
+  cd apps/mobile
+  npx eas build --profile preview --platform android   # APK for Android
+  npx eas build --profile preview --platform ios       # TestFlight / internal iOS
+
+Monorepo builds (this repo):
+  Git lives under apps/mobile OR use no-VCS upload from repo root:
+    set EAS_NO_VCS=1
+    set EAS_PROJECT_ROOT=<path-to-JuanTreePH-root>
+    cd apps/mobile
+    npx eas build --profile preview --platform android
+  Or on Windows: add a preview script mirroring scripts/eas-build.ps1 with
+  --profile preview.
+
+Important — bake in public URLs before building:
+  EXPO_PUBLIC_API_URL=https://your-api.example.com
+  EXPO_PUBLIC_AI_URL=https://your-ai.example.com   (if testing Plant Doctor)
+
+Set these in:
+  - Expo dashboard → Project → Environment variables → preview profile, or
+  - apps/mobile/eas.json under build.preview.env
+
+After the build finishes, Expo provides a download link. Send ONLY:
+  - That install link
+  - Login card (Demo1234! + emails from Users.txt)
+  - Optional one-page test checklist
+
+Do not send the repo unless they are grading source code.
+
+--- Development builds (for you, not for teacher handoff) ---
+
+  npm run build:dev:android    # development profile + expo-dev-client
+  Requires npm start on your PC and same Wi-Fi for testers.
+
+
+================================================================================
+OPTION 5: EXPO GO (QUICK MOBILE TEST, LIMITED)
+================================================================================
+
+Best for: Very quick mobile checks when testers have Expo Go installed.
+
+  npm run dev:mobile
+
+Testers scan the QR code. Phone must reach your LAN IP or a tunnel; API must
+be reachable.
+
+Caveat: Camera, location, etc. may differ from a real build. For a finished
+prototype handoff, prefer EAS preview build (Option 4).
+
+
+================================================================================
+WHAT TO SEND IN THE TESTING PACKAGE
+================================================================================
+
+Regardless of option, include a short test brief:
+
+  1. Links     — Admin URL, APK/TestFlight link, or repo URL
+  2. Credentials — From Users.txt (admin, investor, steward, regular user)
+  3. Scope     — What to test (e.g. investor dashboard, map, Plant Doctor scan)
+  4. Feedback  — Google Form, Notion, email, or GitHub Issues
+  5. Known issues — Anything broken or out of scope
+
+Example message:
+
+  JuanTreePH prototype — test build
+  Admin: https://admin-demo.juantreeph.ph
+  Android APK: [link]
+  Password for all accounts: Demo1234!
+  Accounts: see Users.txt
+  Please test: login, investor tree list, steward visit flow
+  Send feedback to: [your email/form]
+
+
+================================================================================
+RECOMMENDED BY TESTER TYPE
+================================================================================
+
+  Tester type                         Best approach
+  -----------                         -------------
+  Non-tech teacher (runs app alone)   Option 3 + Option 4 (hosted API + preview APK)
+  You / teammate in the office        Option 1 + dev build or Expo start
+  Developer / QA                      Option 2 (Git repo + README)
+  Client / stakeholder remotely       Option 3 + Option 4
+  Admin-only testing                  Deploy admin + API; skip mobile
+  Grading source code                 Option 2 ZIP (exclude node_modules) + README
+
+For a finished prototype handoff to non-technical users:
+  1. Host API + DB (+ AI if needed)
+  2. EAS preview APK with EXPO_PUBLIC_API_URL pointing at hosted API
+  3. Email login card only — not the full project folder
+
+For daily development on your phone:
+  - Development build (@xai10/juantreeph on Expo)
+  - npm start in apps/mobile while API runs via start-dev.bat
+
+
+================================================================================
+NEXT STEPS — PLANT DOCTOR (DR JUAN) TESTING & ML
+================================================================================
+
+Use this section after start-dev.bat is running (API :3001, AI :8000, mobile Expo).
+Demo accounts: Users.txt (password Demo1234!).
+
+--- A. Automated checks (developers / QA) ---
+
+  1. AI service unit tests (15 tests — gate, diseases, subject isolation, clinical treatment):
+       cd apps/ai-service
+       .venv\Scripts\activate
+       python test_analyzer.py
+     Expect: "All 15 tests passed."
+
+  2. AI health + models loaded:
+       Open http://localhost:8000/health
+     Expect: ml.species_a1_loaded, species_a2_loaded, disease_loaded, tree_part_loaded true
+             (after models exported to apps/ai-service/models/)
+
+  3. API + DB in sync (Plant Doctor scan persistence):
+       npx prisma db push
+     Expect: no schema drift; PlantDoctorScan table present.
+
+
+--- B. Manual mobile / Plant Doctor test checklist ---
+
+  Scope: Tree scan, two-step capture, results screen.
+
+  [ ] 1. Tree gate — reject non-tree photos
+         - Blue sky only, gray wall, solid red object → should block before analysis
+         - Green foliage or tree in frame → should pass gate
+
+  [ ] 2. Subject isolation — background ignored
+         - Photo with tree in center and lots of sky/background
+         - Expect: healthy or accurate result based on tree, not sky
+         - Health summary should reference analyzed foliage area
+
+  [ ] 3. Tree part detection (API returns treePart)
+         - Leaf close-up → treePart.key roughly "leaf" or "canopy"
+         - Bark/trunk close-up (bark step) → "bark" / "trunk" / "wood"
+         - Expect recommendation to rescan leaf close-up when bark-only
+
+  [ ] 4. Disease & symptom precision
+         - Healthy green leaf photo → health "healthy", no diseases listed
+         - Yellow/chlorotic leaf → leaf_chlorosis only (not necrosis)
+         - Brown spotted/necrotic leaf → leaf_necrosis only (not chlorosis)
+         - Each disease should list symptoms[] (observed signs in plain language)
+
+  [ ] 5. Clinical treatment plans
+         - Each flagged disease shows treatmentSteps[] (numbered steps)
+         - Sooty mold plan treats pests/honeydew first — not fungicide as primary fix
+         - clinicalNote disclaimer present on scan with diseases
+         - Severe cases mention plantation steward / pathologist escalation
+
+  [ ] 6. Two-step Aquilaria flow (foliage → bark)
+         - Complete foliage capture then bark photo
+         - Low species confidence → retake banner on scan result
+         - Scan persists to API when logged in as steward
+
+  [ ] 7. Admin feedback loop
+         - Admin web → Plant Doctor Scans (/dashboard/plant-doctor)
+         - Review scan, label species/disease, mark for retraining
+
+
+--- C. ML pipeline — improve accuracy (developers) ---
+
+  Reference: apps/ml/docs/AGARWOOD_DATASETS.md and apps/ml/README.md
+
+  Priority 1 — Real Aquilaria leaf diseases (APDD, ~26 GB):
+       cd apps/ml
+       .venv\Scripts\activate
+       python scripts/download_agarwood_apdd.py --info
+       # Manual: download agarwood_leaves.zip from Zenodo 14842100
+       # Extract to apps/ml/data/raw/agarwood_apdd/
+       python scripts/prepare_agarwood_apdd.py
+       python scripts/train_disease.py --config configs/disease_agarwood.yaml
+       python scripts/export_models.py
+     Then restart AI service and re-run section A + B.4.
+
+  Priority 2 — Tree part classifier (leaf, bark, trunk, wood):
+       python scripts/download_inaturalist_parts.py --max-per-part 200
+       python scripts/prepare_tree_parts.py
+       python scripts/train_tree_part.py
+       python scripts/export_models.py
+     Re-test section B.3.
+
+  Priority 3 — Field photos (best long-term):
+       Label confirmed plantation scans in admin Plant Doctor Scans
+       python scripts/retrain_from_labels.py   (when enough labels exist)
+
+
+--- D. Known limits (tell testers) ---
+
+  - Disease model may still use bootstrap/synthetic data until APDD is trained (Priority 1).
+  - Tree-part classes use iNaturalist + synthetic bootstrap where public bark data is sparse.
+  - AI guidance is field scouting only — not a substitute for a licensed agronomist or
+    plantation steward sign-off before pesticides.
+  - Plant Doctor requires AI service on port 8000 (or EXPO_PUBLIC_AI_URL on device builds).
+

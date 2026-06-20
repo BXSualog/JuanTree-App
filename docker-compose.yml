@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: juantreeph-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: juantreeph
+      MYSQL_USER: juantreeph
+      MYSQL_PASSWORD: juantreeph
+    ports:
+      - "3307:3306"
+    volumes:
+      - juantreeph_mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ujuantreeph", "-pjuantreeph"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: juantreeph-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://juantreeph:juantreeph@mysql:3306/juantreeph
+      JWT_ACCESS_SECRET: change-me-access-secret-min-32-chars
+      JWT_REFRESH_SECRET: change-me-refresh-secret-min-32-chars
+      API_PORT: 3001
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8081
+      STORAGE_PROVIDER: local
+    ports:
+      - "3001:3001"
+    volumes:
+      - juantreeph_uploads:/app/uploads
+
+volumes:
+  juantreeph_mysql_data:
+  juantreeph_uploads:

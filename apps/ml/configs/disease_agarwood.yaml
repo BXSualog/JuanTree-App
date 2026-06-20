@@ -1,0 +1,4 @@
+epochs: 25
+lr: 0.0001
+freeze_epochs: 2
+early_stop_patience: 6

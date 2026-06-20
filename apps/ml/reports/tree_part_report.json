@@ -1,0 +1,13 @@
+{
+  "best_val_accuracy": 0.990990990990991,
+  "classes": [
+    "leaf",
+    "bark",
+    "trunk",
+    "wood",
+    "flower",
+    "fruit",
+    "canopy",
+    "other"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "JuanTreePH",
+    "slug": "juantreeph",
+    "owner": "xai10",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "juantreeph",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#EEF8F1"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ph.juantree.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "JuanTreePH uses your location to show nearby trees and verify field visits.",
+        "NSCameraUsageDescription": "JuanTreePH uses the camera to capture tree monitoring photos.",
+        "NSPhotoLibraryUsageDescription": "JuanTreePH lets you select existing tree photos to analyze with Plant Doctor."
+      }
+    },
+    "android": {
+      "package": "ph.juantree.app",
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#1B7A3D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#EEF8F1"
+        }
+      ],
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "JuanTreePH uses your location to show local weather and nearby trees."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "JuanTreePH uses the camera to scan and diagnose trees with Plant Doctor."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "JuanTreePH lets you select existing tree photos to analyze with Plant Doctor."
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c7374eae-b6a6-462a-afff-2ea449f40856"
+      }
+    }
+  }
+}

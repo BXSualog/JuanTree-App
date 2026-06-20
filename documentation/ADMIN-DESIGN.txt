@@ -1,0 +1,82 @@
+================================================================================
+JUANTREE — ADMIN DASHBOARD DESIGN SPEC
+================================================================================
+
+BRAND
+-----
+Name: JuanTree (not JuanTreePH)
+Theme: Light nature — mint (#EEF8F1, #D8F3DC), white cards, forest green accents
+      (#2D6A4F, #40916C, #52B788)
+Status colors: Healthy green, Monitoring amber, At Risk red, Dead gray
+
+LAYOUT
+------
+- Fixed left sidebar (~240px): logo, nav, bottom CTA + Settings/Support
+- Top header: search, notifications, admin profile
+- Main content on mint-tinted background, white rounded cards
+
+SIDEBAR NAVIGATION
+------------------
+1. Dashboard
+2. Investor Codes
+3. Users
+4. Stewards          (manual account creation — NO application flow)
+5. Plots
+6. Investments
+7. Assignments
+8. Trees & Health
+9. Field Visits
+10. Map
+
+STEWARD MODEL (CONFIRMED)
+-------------------------
+Admins manually create steward accounts (email + temp password).
+No mobile application or approve/reject workflow.
+
+Flow: Admin creates steward → steward logs in on mobile → admin assigns plots.
+
+PAGE FEATURES
+-------------
+
+DASHBOARD
+- Stat cards: Unassigned plots, Active plots, Total trees, At-risk %,
+  Visits this week, Pending investor codes
+- Needs attention list (urgent items)
+- Recent activity timeline
+- Grove health summary + link to Map
+
+INVESTOR CODES
+- Generate form: email, optional label
+- Large code display with copy
+- History table: email, code, status, dates, redeemed by
+
+STEWARDS
+- Create form: full name, email, temporary password, phone (optional)
+- Success: show credentials to share with steward
+- Table: name, email, status, plots assigned, last visit, created
+
+USERS
+- Search + role filters (User, Investor, Steward, Admin)
+- Suspend / activate
+
+PLOTS
+- CRUD: name, hectares, species, center lat/lng, boundary, status
+- Detail: investors, stewards, tree health breakdown
+
+INVESTMENTS
+- Link investor to plot with hectares and amount
+
+ASSIGNMENTS
+- Assign steward to plot, deactivate assignments
+
+TREES & HEALTH / FIELD VISITS / MAP
+- Phase 2 monitoring layer
+
+BUILD ORDER
+-----------
+1. Dashboard stats (API)
+2. Investor codes (done)
+3. Stewards manual create
+4. Plots + Assignments
+5. Investments + Users
+6. Trees, Field visits, Map

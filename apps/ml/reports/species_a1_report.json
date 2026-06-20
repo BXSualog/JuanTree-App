@@ -1,0 +1,8 @@
+{
+  "best_val_accuracy": 1.0,
+  "classes": [
+    "aquilaria_malaccensis",
+    "other_tree"
+  ],
+  "stage": "a1"
+}

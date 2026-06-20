@@ -1,0 +1,183 @@
+================================================================================
+JUANTREEPH — GEOTAGGED TREE INVESTMENT & MONITORING PLAN
+================================================================================
+
+PRODUCT CONCEPT
+---------------
+JuanTreePH is a tree-investment monitoring platform inspired by tree-mapper apps.
+Investors fund tree plots measured in hectares. Stewards (field workers) visit
+assigned plots, capture geotagged observations (photos, health status, growth
+metrics), and submit updates that investors can view. Admins manage users,
+approve steward applications, assign stewards to plots, and oversee data quality.
+
+Flow: Investor invests by hectare -> Admin assigns Steward -> Steward geotags
+updates -> Investor receives reports. Steward applicants apply via mobile; Admin
+approves before they can monitor.
+
+
+CONFIRMED TECH STACK
+--------------------
+Mobile (investors + stewards) : Expo SDK 53, React Native, TypeScript, EAS Build
+Web admin dashboard           : Next.js 15 (App Router), React, TypeScript
+API                           : Node.js REST (Express)
+Database                      : MySQL 8
+Auth                          : JWT access tokens + 7-day refresh tokens
+Maps / geotagging             : expo-location, react-native-maps
+File storage                  : S3-compatible (AWS S3 / Cloudflare R2) for photos
+ORM                           : Prisma
+
+
+USER ROLES
+----------
+
+1. INVESTOR (regular user)
+   - Register / log in on mobile app
+   - Browse and invest in tree plots by hectare
+   - View plots on map with geofence boundaries
+   - Receive push notifications on steward updates
+   - View timeline of steward reports
+   - Message assigned stewards
+
+2. STEWARD (worker)
+   - Must apply via mobile; admin must approve before monitoring
+   - View assigned plots only
+   - Create field visits: GPS, photos, health checklist, tree metrics
+   - Offline-capable sync when online
+   - Reply to investor messages on assigned plots
+
+3. ADMIN
+   - Next.js web dashboard (not mobile-first)
+   - Review steward applications (approve / reject)
+   - CRUD users, plots, investments, steward assignments
+   - Audit trail, analytics, exports
+
+
+CORE DOMAIN MODEL (MySQL)
+-------------------------
+users                 - id, email, password_hash, full_name, phone, role
+                        (INVESTOR | STEWARD | ADMIN), status, created_at
+user_sessions         - user_id, refresh_token_hash, expires_at, device_info,
+                        revoked_at (7-day Grab-style sessions)
+steward_applications  - user_id, motivation, experience, documents_url, status
+                        (PENDING | APPROVED | REJECTED), reviewed_by, reviewed_at
+tree_plots            - id, name, hectares, center_lat, center_lng,
+                        boundary_geojson, species, planting_date, status
+trees                 - id, plot_id, tag_code, lat, lng, species, planted_at,
+                        age_years, height_m, diameter_cm, canopy_size_m, status
+                        (HEALTHY | MONITORING | AT_RISK | DEAD), soil_type,
+                        soil_moisture_level (1-5), last_measured_at,
+                        updated_by_steward_id
+investments           - investor_id, plot_id, hectares_owned, amount_paid,
+                        invested_at
+steward_assignments   - steward_id, plot_id, assigned_by, assigned_at, active
+field_visits          - steward_id, plot_id, tree_id, visited_at, lat, lng,
+                        accuracy_m, notes, health_score, sync_status
+visit_photos          - visit_id, storage_url, lat, lng, captured_at
+notifications         - user_id, type, payload_json, read_at
+conversations         - investor_id, steward_id, plot_id, last_message_at
+messages              - conversation_id, sender_id, body, attachment_url,
+                        read_at, created_at
+tree_metric_history   - tree_id, recorded_at, height_m, diameter_cm,
+                        soil_moisture_level, health_score, visit_id
+
+Geotagging rules:
+- Field visits require GPS; reject if accuracy > 50m unless admin override
+- Photos embed EXIF GPS when available; fallback to visit coordinates
+- Plot boundary as GeoJSON; server validates point-in-polygon
+
+
+MOBILE UI / UX
+--------------
+
+Navigation:
+- Auth stack (login/signup) when no valid session
+- Main stack with bottom tabs; tab set depends on role
+- Home is default landing tab after login
+
+Auth screens:
+- Login: email, password, link to signup
+- Signup: name, email, password, confirm; creates INVESTOR by default
+- Steward role applied later from Profile, not at signup
+
+7-day persistent login (Grab-style):
+- On login: store refresh token + session_expires_at (now + 7 days) in
+  expo-secure-store
+- On app start: valid session -> main tabs; expired -> login
+- Logout clears tokens immediately
+- Access token ~15 min; refresh token 7 days with rotation
+
+INVESTOR TABS (4 tabs, Profile via Home header menu):
+  Home     - Weather forecast, portfolio overview, alerts, latest steward
+             update, quick actions, investment summary, pull-to-refresh
+  Trees    - Filterable inventory (per tree / per area / species); detail:
+             height, diameter, canopy, status, soil type, soil moisture, age,
+             growth chart, visit timeline
+  Map      - Pin per tree (color by health); tap -> bottom sheet -> View area
+             (Trees tab) or tree detail; plot boundary overlay, clustering
+  Messages - Direct investor <-> steward chat per assigned plot
+
+STEWARD TABS (4 tabs):
+  Home     - Weather, today's tasks, overdue visits, sync status
+  Visits   - Assignments, new visit FAB, per-tree metrics, offline queue
+  Map      - Assigned trees only; tap -> start visit or navigate
+  Messages - Reply to investors on assigned plots
+
+Profile (Home header menu):
+- Edit profile, Become a Steward, application status, notifications, logout
+
+
+API ENDPOINTS
+-------------
+Auth:
+  POST /auth/register, /auth/login, /auth/refresh, /auth/logout
+
+Investor:
+  GET /investments/me, /trees, /trees/:id, /trees/map, /weather
+  GET/POST /conversations, /conversations/:id/messages
+  GET /plots/:id/reports, /notifications
+
+Steward:
+  POST /steward-applications
+  GET /steward-applications/me, /assignments/me
+  PATCH /trees/:id
+  POST/GET /field-visits
+  GET/POST /conversations/:id/messages
+
+Admin:
+  GET/PATCH /admin/steward-applications
+  CRUD plots, assignments, users
+
+
+MONOREPO LAYOUT
+---------------
+JuanTreePH/
+  apps/mobile/       Expo React Native + TypeScript
+  apps/admin-web/    Next.js 15 admin dashboard
+  apps/api/          Node.js API server
+  packages/shared/   Shared types, Zod validation, constants
+  prisma/            MySQL schema + migrations
+  documentation/     Project docs (plan, users, testing, design, roadmap)
+  docker-compose.yml
+  README.md
+
+
+IMPLEMENTATION PHASES
+---------------------
+Phase 1 (weeks 1-2): Monorepo, MySQL, auth API, mobile auth + tab shell,
+                       admin login shell
+Phase 2 (week 3):      Steward application + admin approval
+Phase 3 (weeks 4-5):   Plots, investments, investor map + trees
+Phase 4 (weeks 6-7):   Field visits, geotagging, push notifications
+Phase 5 (week 8+):     Offline sync, EAS production builds, analytics
+
+
+OPEN DECISIONS (defaults)
+-------------------------
+Payment gateway (PayMongo/GCash)     : Later phase; manual investment in Phase 1
+One steward per plot                 : Many-to-many via steward_assignments
+Offline field visits                 : Phase 4
+Map provider                         : Google Maps or Mapbox (Philippines budget)
+
+================================================================================
+END OF PLAN
+================================================================================

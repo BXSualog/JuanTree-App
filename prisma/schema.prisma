@@ -1,0 +1,439 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  INVESTOR
+  STEWARD
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TreeStatus {
+  HEALTHY
+  MONITORING
+  AT_RISK
+  DEAD
+}
+
+enum PlotStatus {
+  ACTIVE
+  INACTIVE
+  PLANTING
+}
+
+enum SyncStatus {
+  SYNCED
+  PENDING
+  FAILED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  phone        String?
+  profileImageUrl String? @map("profile_image_url")
+  role         UserRole   @default(USER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  sessions              UserSession[]
+  stewardApplication    StewardApplication?
+  investments           Investment[]
+  stewardAssignments    StewardAssignment[] @relation("StewardAssignments")
+  assignmentsCreated    StewardAssignment[] @relation("AssignmentsCreated")
+  fieldVisits           FieldVisit[]
+  treesUpdated          Tree[]              @relation("TreesUpdated")
+  notifications         Notification[]
+  investorConversations Conversation[]      @relation("InvestorConversations")
+  stewardConversations  Conversation[]      @relation("StewardConversations")
+  messagesSent          Message[]
+  reviewedApplications  StewardApplication[] @relation("ReviewedApplications")
+  redeemedInvestorCode  InvestorAccessCode?  @relation("RedeemedInvestorCodes")
+  createdInvestorCodes  InvestorAccessCode[] @relation("CreatedInvestorCodes")
+  plantDoctorScans      PlantDoctorScan[]    @relation("PlantDoctorScans")
+  plantDoctorLabels     PlantDoctorScan[]    @relation("PlantDoctorLabels")
+  inoculationEvents     InoculationEvent[]
+  treeEvents            TreeEvent[]          @relation("TreeEventActor")
+
+  @@map("users")
+}
+
+model InvestorAccessCode {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  assignedEmail  String?   @map("assigned_email")
+  label          String?
+  createdById    String?   @map("created_by")
+  redeemedById   String?   @unique @map("redeemed_by")
+  redeemedAt     DateTime? @map("redeemed_at")
+  expiresAt      DateTime? @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  createdBy  User? @relation("CreatedInvestorCodes", fields: [createdById], references: [id])
+  redeemedBy User? @relation("RedeemedInvestorCodes", fields: [redeemedById], references: [id])
+
+  @@index([assignedEmail])
+  @@map("investor_access_codes")
+}
+
+model UserSession {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  refreshTokenHash String    @map("refresh_token_hash")
+  expiresAt        DateTime  @map("expires_at")
+  deviceInfo       String?   @map("device_info")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model StewardApplication {
+  id            String            @id @default(cuid())
+  userId        String            @unique @map("user_id")
+  motivation    String            @db.Text
+  experience    String            @db.Text
+  documentsUrl  String?           @map("documents_url")
+  status        ApplicationStatus @default(PENDING)
+  reviewedById  String?           @map("reviewed_by")
+  reviewedAt    DateTime?         @map("reviewed_at")
+  rejectReason  String?           @map("reject_reason") @db.Text
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ReviewedApplications", fields: [reviewedById], references: [id])
+
+  @@map("steward_applications")
+}
+
+model TreePlot {
+  id              String     @id @default(cuid())
+  name            String
+  hectares        Decimal    @db.Decimal(10, 4)
+  centerLat       Decimal    @map("center_lat") @db.Decimal(10, 7)
+  centerLng       Decimal    @map("center_lng") @db.Decimal(10, 7)
+  boundaryGeojson Json?      @map("boundary_geojson")
+  species         String?
+  plantingDate    DateTime?  @map("planting_date")
+  status          PlotStatus @default(ACTIVE)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  trees                Tree[]
+  investments          Investment[]
+  stewardAssignments   StewardAssignment[]
+  fieldVisits          FieldVisit[]
+  conversations        Conversation[]
+  inoculationEvents    InoculationEvent[]
+  treeEvents           TreeEvent[]
+
+  @@map("tree_plots")
+}
+
+model Tree {
+  id                String     @id @default(cuid())
+  plotId            String     @map("plot_id")
+  tagCode           String     @map("tag_code")
+  lat               Decimal    @db.Decimal(10, 7)
+  lng               Decimal    @db.Decimal(10, 7)
+  species           String
+  plantedAt         DateTime?  @map("planted_at")
+  ageYears          Decimal?   @map("age_years") @db.Decimal(5, 2)
+  heightM           Decimal?   @map("height_m") @db.Decimal(6, 2)
+  diameterCm        Decimal?   @map("diameter_cm") @db.Decimal(6, 2)
+  canopySizeM       Decimal?   @map("canopy_size_m") @db.Decimal(6, 2)
+  status            TreeStatus @default(HEALTHY)
+  soilType          String?    @map("soil_type")
+  soilMoistureLevel Int?       @map("soil_moisture_level")
+  lastMeasuredAt    DateTime?  @map("last_measured_at")
+  updatedByStewardId String?   @map("updated_by_steward_id")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  plot              TreePlot           @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  updatedBySteward  User?              @relation("TreesUpdated", fields: [updatedByStewardId], references: [id])
+  fieldVisits       FieldVisit[]
+  metricHistory     TreeMetricHistory[]
+  inoculationEvents InoculationEvent[]
+  treeEvents        TreeEvent[]
+
+  @@unique([plotId, tagCode])
+  @@index([plotId])
+  @@index([status])
+  @@map("trees")
+}
+
+model Investment {
+  id            String   @id @default(cuid())
+  investorId    String   @map("investor_id")
+  plotId        String   @map("plot_id")
+  hectaresOwned Decimal  @map("hectares_owned") @db.Decimal(10, 4)
+  amountPaid    Decimal? @map("amount_paid") @db.Decimal(12, 2)
+  investedAt    DateTime @default(now()) @map("invested_at")
+
+  investor User     @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  plot     TreePlot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([investorId])
+  @@index([plotId])
+  @@map("investments")
+}
+
+model StewardAssignment {
+  id           String   @id @default(cuid())
+  stewardId    String   @map("steward_id")
+  plotId       String   @map("plot_id")
+  assignedById String   @map("assigned_by")
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+  active       Boolean  @default(true)
+
+  steward    User     @relation("StewardAssignments", fields: [stewardId], references: [id], onDelete: Cascade)
+  plot       TreePlot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  assignedBy User     @relation("AssignmentsCreated", fields: [assignedById], references: [id])
+
+  @@unique([stewardId, plotId])
+  @@map("steward_assignments")
+}
+
+model FieldVisit {
+  id            String     @id @default(cuid())
+  stewardId     String     @map("steward_id")
+  plotId        String     @map("plot_id")
+  treeId        String?    @map("tree_id")
+  clientVisitId String?    @unique @map("client_visit_id")
+  visitedAt     DateTime   @map("visited_at")
+  lat           Decimal    @db.Decimal(10, 7)
+  lng           Decimal    @db.Decimal(10, 7)
+  accuracyM     Decimal?   @map("accuracy_m") @db.Decimal(6, 2)
+  notes         String?    @db.Text
+  healthScore   Int?       @map("health_score")
+  syncStatus    SyncStatus @default(SYNCED) @map("sync_status")
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  steward User        @relation(fields: [stewardId], references: [id], onDelete: Cascade)
+  plot    TreePlot    @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  tree    Tree?       @relation(fields: [treeId], references: [id])
+  photos  VisitPhoto[]
+  metrics TreeMetricHistory[]
+
+  @@index([stewardId])
+  @@index([plotId])
+  @@map("field_visits")
+}
+
+model VisitPhoto {
+  id         String   @id @default(cuid())
+  visitId    String   @map("visit_id")
+  storageUrl String   @map("storage_url")
+  lat        Decimal? @db.Decimal(10, 7)
+  lng        Decimal? @db.Decimal(10, 7)
+  capturedAt DateTime @map("captured_at")
+
+  visit FieldVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@map("visit_photos")
+}
+
+model TreeMetricHistory {
+  id                String   @id @default(cuid())
+  treeId            String   @map("tree_id")
+  visitId           String?  @map("visit_id")
+  recordedAt        DateTime @map("recorded_at")
+  heightM           Decimal? @map("height_m") @db.Decimal(6, 2)
+  diameterCm        Decimal? @map("diameter_cm") @db.Decimal(6, 2)
+  soilMoistureLevel Int?     @map("soil_moisture_level")
+  healthScore       Int?     @map("health_score")
+
+  tree  Tree        @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  visit FieldVisit? @relation(fields: [visitId], references: [id])
+
+  @@index([treeId])
+  @@map("tree_metric_history")
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  type        String
+  payloadJson Json      @map("payload_json")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notifications")
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  investorId    String   @map("investor_id")
+  stewardId     String   @map("steward_id")
+  plotId        String?  @map("plot_id")
+  lastMessageAt DateTime @default(now()) @map("last_message_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  investor User      @relation("InvestorConversations", fields: [investorId], references: [id], onDelete: Cascade)
+  steward  User      @relation("StewardConversations", fields: [stewardId], references: [id], onDelete: Cascade)
+  plot     TreePlot? @relation(fields: [plotId], references: [id])
+  messages Message[]
+
+  @@index([investorId])
+  @@index([stewardId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String    @map("conversation_id")
+  senderId       String    @map("sender_id")
+  body           String    @db.Text
+  attachmentUrl  String?   @map("attachment_url")
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("messages")
+}
+
+enum ScanLabelStatus {
+  PENDING
+  CONFIRMED
+  CORRECTED
+  REJECTED
+}
+
+model PlantDoctorScan {
+  id                  String           @id @default(cuid())
+  userId              String           @map("user_id")
+  foliagePhotoUrl     String           @map("foliage_photo_url")
+  barkPhotoUrl        String?          @map("bark_photo_url")
+  speciesCommon       String           @map("species_common")
+  speciesScientific   String           @map("species_scientific")
+  speciesConfidence   Decimal          @map("species_confidence") @db.Decimal(5, 4)
+  speciesUncertain    Boolean          @default(false) @map("species_uncertain")
+  healthScore         Int              @map("health_score")
+  healthStatus        String           @map("health_status")
+  diseasesJson        Json             @map("diseases_json")
+  resultJson          Json             @map("result_json")
+  treeId              String?          @map("tree_id")
+  treeTag               String?          @map("tree_tag")
+  labelStatus         ScanLabelStatus  @default(PENDING) @map("label_status")
+  confirmedSpecies    String?          @map("confirmed_species")
+  confirmedDiseases   Json?            @map("confirmed_diseases")
+  labeledById         String?          @map("labeled_by")
+  labeledAt           DateTime?        @map("labeled_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+
+  user      User  @relation("PlantDoctorScans", fields: [userId], references: [id], onDelete: Cascade)
+  labeledBy User? @relation("PlantDoctorLabels", fields: [labeledById], references: [id])
+
+  @@index([userId])
+  inoculationEvents InoculationEvent[]
+
+  @@index([labelStatus])
+  @@map("plant_doctor_scans")
+}
+
+enum TreeEventType {
+  PLANTED
+  MEASURED
+  HEALTH_UPDATE
+  FIELD_VISIT
+  INOCULATION
+  SCAN
+  HARVEST
+}
+
+model TreeEvent {
+  id          String        @id @default(cuid())
+  treeId      String        @map("tree_id")
+  plotId      String        @map("plot_id")
+  actorId     String?       @map("actor_id")
+  eventType   TreeEventType @map("event_type")
+  payloadJson Json          @map("payload_json")
+  occurredAt  DateTime      @map("occurred_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  tree  Tree     @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  plot  TreePlot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  actor User?    @relation("TreeEventActor", fields: [actorId], references: [id])
+
+  @@index([treeId])
+  @@index([plotId])
+  @@index([eventType])
+  @@map("tree_events")
+}
+
+enum InoculationResinPhase {
+  PRE_INOCULATION
+  ACTIVE_INDUCTION
+  POST_INOCULATION
+  EXTRACTION_READY
+}
+
+model InoculationEvent {
+  id            String                 @id @default(cuid())
+  treeId        String                 @map("tree_id")
+  plotId        String                 @map("plot_id")
+  stewardId     String                 @map("steward_id")
+  scanId        String?                @map("scan_id")
+  performedAt   DateTime               @map("performed_at")
+  lat           Decimal                @db.Decimal(10, 7)
+  lng           Decimal                @db.Decimal(10, 7)
+  compoundBatch String?                @map("compound_batch")
+  method        String?
+  resinPhase    InoculationResinPhase  @default(PRE_INOCULATION) @map("resin_phase")
+  notes         String?                @db.Text
+  photoUrls     Json?                  @map("photo_urls")
+  createdAt     DateTime               @default(now()) @map("created_at")
+
+  tree    Tree             @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  plot    TreePlot         @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  steward User             @relation(fields: [stewardId], references: [id], onDelete: Cascade)
+  scan    PlantDoctorScan? @relation(fields: [scanId], references: [id])
+
+  @@index([treeId])
+  @@index([plotId])
+  @@index([stewardId])
+  @@map("inoculation_events")
+}
+
+model PartnerAccessToken {
+  id        String    @id @default(cuid())
+  name      String
+  tokenHash String    @unique @map("token_hash")
+  plotIds   Json      @map("plot_ids")
+  active    Boolean   @default(true)
+  expiresAt DateTime? @map("expires_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("partner_access_tokens")
+}

@@ -1,0 +1,9 @@
+{
+  "best_mean_f1": 1.0,
+  "labels": [
+    "leaf_chlorosis",
+    "leaf_necrosis",
+    "sooty_mold",
+    "canopy_sparse"
+  ]
+}

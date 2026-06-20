@@ -1,0 +1,10 @@
+{
+  "best_val_accuracy": 0.7916666666666666,
+  "classes": [
+    "aquilaria_malaccensis",
+    "cananga_odorata",
+    "swietenia_macrophylla",
+    "pterocarpus_indicus"
+  ],
+  "stage": "a2"
+}
