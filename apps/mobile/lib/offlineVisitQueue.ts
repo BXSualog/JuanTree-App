@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-const QUEUE_KEY = "juantreeph_offline_visits";
+const QUEUE_KEY = "aquillarai_offline_visits";
 
 export interface QueuedFieldVisit {
   id: string;
@@ -71,9 +71,9 @@ export async function getOfflineQueueCount(): Promise<number> {
 }
 
 export async function getLastSyncedAt(): Promise<string | null> {
-  return SecureStore.getItemAsync("juantreeph_last_sync_at");
+  return SecureStore.getItemAsync("aquillarai_last_sync_at");
 }
 
 export async function setLastSyncedAt(iso: string) {
-  await SecureStore.setItemAsync("juantreeph_last_sync_at", iso);
+  await SecureStore.setItemAsync("aquillarai_last_sync_at", iso);
 }

@@ -1,8 +1,8 @@
 ================================================================================
-JUANTREEPH — DOCUMENTATION
+AQUILLARAI — DOCUMENTATION
 ================================================================================
 
-Project reference documents for JuanTreePH. All files in this folder are plain
+Project reference documents for AquillarAi. All files in this folder are plain
 text (.txt) for easy sharing and printing.
 
 

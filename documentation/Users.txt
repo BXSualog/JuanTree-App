@@ -1,5 +1,5 @@
 ================================================================================
-JUANTREEPH — DEMO USERS
+AQUILLARAI — DEMO USERS
 ================================================================================
 
 All demo accounts use the same password: Demo1234!
@@ -9,23 +9,31 @@ Run `npm run db:seed` to create or reset these users in the database.
 
 ADMIN (Web dashboard — http://localhost:3000)
 ---------------------------------------------
-Email:    admin@juantreeph.ph
+Email:    admin@aquillarai.ph
 Password: Demo1234!
-Name:     Juan Tree Admin
+Name:     AquillarAi Admin
 Role:     ADMIN
 
 
-INVESTOR (Mobile app — investor dashboard)
-------------------------------------------
-Email:    investor@juantreeph.ph
+CO-PLANTER / Agarpreneur (Mobile app — co-planter dashboard)
+-----------------------------------------------------------
+Email:    investor@aquillarai.ph
 Password: Demo1234!
 Name:     Brynn Santos
-Role:     INVESTOR
+Role:     INVESTOR (displayed as Co-Planter)
+
+Co-Planter mobile features now include:
+  - Invest flow: browse available plots and POST /investments
+  - Tree detail: live metric history growth chart (GET /trees/:id)
+  - Plot reports: recent reports from GET /plots/:id/reports
+  - Start chat: create steward conversations from inbox / plot / map
+  - Push notifications: device token registration + Expo push fan-out
+  - Profile: edit name/phone + notification preferences
 
 
 STEWARD (Mobile app — steward dashboard)
 ----------------------------------------
-Email:    maria@juantreeph.ph
+Email:    maria@aquillarai.ph
 Password: Demo1234!
 Name:     Maria Steward
 Role:     STEWARD
@@ -33,14 +41,14 @@ Role:     STEWARD
 
 REGULAR USER (Mobile app — Plant Doctor only)
 ---------------------------------------------
-Email:    user@juantreeph.ph
+Email:    user@aquillarai.ph
 Password: Demo1234!
 Name:     Ana Plant Doctor
 Role:     USER
 
 
-INVESTOR ACCESS CODES (for regular users to upgrade to INVESTOR)
-----------------------------------------------------------------
+CO-PLANTER ACCESS CODES (for regular users to upgrade to Co-Planter)
+-------------------------------------------------------------------
 Code:              INVEST-2026-DEMO
 Assigned email:    (any regular user)
 

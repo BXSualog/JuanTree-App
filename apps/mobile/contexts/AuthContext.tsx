@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { AuthUser } from "@juantreeph/shared";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { AuthUser } from "@aquillarai/shared";
 import { api, setAuthSyncCallback } from "../lib/api";
+import { registerForPushNotifications, unregisterPushNotifications } from "../lib/pushNotifications";
 import {
   clearSession,
   isAccessTokenValid,
@@ -17,6 +18,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (fullName: string, email: string, password: string) => Promise<AuthUser>;
   redeemInvestorCode: (code: string) => Promise<AuthUser>;
+  updateUser: (user: AuthUser) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -38,6 +40,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const pushTokenRef = useRef<string | null>(null);
+
+  const syncPush = useCallback(async (token: string | null) => {
+    if (!token) return;
+    try {
+      pushTokenRef.current = await registerForPushNotifications(token);
+    } catch {
+      pushTokenRef.current = null;
+    }
+  }, []);
 
   const bootstrap = useCallback(async () => {
     try {
@@ -63,6 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(activeUser);
         setAccessToken(session.accessToken);
         setRefreshToken(session.refreshToken);
+        void syncPush(session.accessToken);
         return;
       }
 
@@ -72,13 +85,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(next.user);
         setAccessToken(next.accessToken);
         setRefreshToken(next.refreshToken);
+        void syncPush(next.accessToken);
       } catch {
         await clearSession();
       }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [syncPush]);
 
   useEffect(() => {
     setAuthSyncCallback((session) => {
@@ -105,8 +119,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(session.user);
     setAccessToken(session.accessToken);
     setRefreshToken(session.refreshToken);
+    void syncPush(session.accessToken);
     return session.user;
-  }, []);
+  }, [syncPush]);
 
   const register = useCallback(async (fullName: string, email: string, password: string) => {
     const response = await api.register({ fullName, email, password });
@@ -114,8 +129,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(session.user);
     setAccessToken(session.accessToken);
     setRefreshToken(session.refreshToken);
+    void syncPush(session.accessToken);
     return session.user;
-  }, []);
+  }, [syncPush]);
 
   const redeemInvestorCode = useCallback(async (code: string) => {
     if (!accessToken) {
@@ -129,7 +145,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return session.user;
   }, [accessToken]);
 
+  const updateUser = useCallback(async (nextUser: AuthUser) => {
+    setUser(nextUser);
+    const session = await loadSession();
+    if (session) {
+      await saveSession({ ...session, user: nextUser });
+    }
+  }, []);
+
   const logout = useCallback(async () => {
+    if (accessToken) {
+      await unregisterPushNotifications(accessToken, pushTokenRef.current);
+      pushTokenRef.current = null;
+    }
     if (accessToken && refreshToken) {
       try {
         await api.logout(accessToken, refreshToken);
@@ -144,8 +172,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [accessToken, refreshToken]);
 
   const value = useMemo(
-    () => ({ user, accessToken, isLoading, login, register, redeemInvestorCode, logout }),
-    [user, accessToken, isLoading, login, register, redeemInvestorCode, logout],
+    () => ({
+      user,
+      accessToken,
+      isLoading,
+      login,
+      register,
+      redeemInvestorCode,
+      updateUser,
+      logout,
+    }),
+    [user, accessToken, isLoading, login, register, redeemInvestorCode, updateUser, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

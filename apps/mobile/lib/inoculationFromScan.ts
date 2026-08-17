@@ -72,7 +72,13 @@ export function buildScanInoculationAssessment(
     {
       label: "Health score (≥ 80)",
       passed: profile.healthScore >= 80,
-      detail: `${profile.healthScore}/100 — ${profile.healthStatus.replace("_", " ")}`,
+      detail: `${profile.healthScore}/100 — ${
+        profile.healthStatus === "at_risk"
+          ? "intensive care"
+          : profile.healthStatus === "monitoring"
+            ? "due care"
+            : "healthy"
+      }`,
     },
     {
       label: "No severe disease flags",

@@ -90,7 +90,7 @@ export function parseTreeTagFromScanPayload(raw: string): TreeScanPayload | null
     return { tag: value };
   }
 
-  const schemeMatch = trimmed.match(/^juantreeph:\/\/tree\/([^/?#]+)/i);
+  const schemeMatch = trimmed.match(/^aquillarai:\/\/tree\/([^/?#]+)/i);
   if (schemeMatch?.[1]) {
     const value = decodeURIComponent(schemeMatch[1]);
     if (UUID_PATTERN.test(value)) return { treeId: value };

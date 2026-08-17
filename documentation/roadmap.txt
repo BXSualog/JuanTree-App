@@ -1,6 +1,6 @@
-JUANTREEPH STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 1
+AQUILLARAI STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 1
 
-                                         JUANTREEPH
+                                         AQUILLARAI
                                   Strategic Enhancement Roadmap
 
          Digital Infrastructure for the Philippine Vertically Integrated
@@ -11,7 +11,7 @@ JUANTREEPH STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                         
 
 EXECUTIVE SUMMARY
 
-JuanTreePH already delivers credible provenance, steward-verified operations, and investor-grade transparency. To
+AquillarAi already delivers credible provenance, steward-verified operations, and investor-grade transparency. To
 convert this foundation into a decisive competitive moat, the platform must evolve from passive monitoring into a
 predictive, species-intelligent, and buyer-facing intelligence layer that directly supports long-term offtake
 agreements, joint ventures, and premium positioning with Givaudan, dsm-firmenich, Symrise, Fragrance Du Bois,
@@ -29,17 +29,17 @@ buyer confidence.
 STRATEGIC RATIONALE
 
 Global fragrance houses increasingly demand Projects at Source-style partnerships characterized by real-time visibility,
-traceable provenance, quantified sustainability metrics, and predictable raw material quality. Current JuanTreePH
+traceable provenance, quantified sustainability metrics, and predictable raw material quality. Current AquillarAi
 capabilities provide a strong base, yet gaps remain in species-specific agronomic intelligence (critical for agarwood resin
 induction success), buyer-facing data access, and the creation of proprietary datasets that can become licensable IP or
 JV technology contributions.
 
-Enhancing JuanTreePH is therefore not an incremental product improvement — it is a direct investment in the quality
+Enhancing AquillarAi is therefore not an incremental product improvement — it is a direct investment in the quality
 infrastructure, risk-reduction mechanisms, and data assets that will determine the corporation's ability to secure
 preferred-supplier status and premium economics across its 20 ha immediate + 50 ha expansion pipeline.
 
 
-JUANTREEPH STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 2
+AQUILLARAI STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 2
 
 PRIORITIZED ENHANCEMENT PILLARS
 
@@ -60,7 +60,7 @@ buyers.
 
 Complete the on-chain immutable record layer for every tree event (planting, inoculation, measurement, intervention,
 harvest). Enable automated generation of audit-ready reports for CITES, DENR-BMB, REACH, IFRA, and sustainability
-certifications. Introduce a "JuanTree Verified" digital seal for trees or plots — a marketable quality and sustainability
+certifications. Introduce a "AquillarAi Verified" digital seal for trees or plots — a marketable quality and sustainability
 differentiator in offtake and JV discussions. Develop a secure Buyer API / data portal allowing approved partners to pull
 live provenance and health dashboards — a powerful negotiation asset.
 
@@ -89,7 +89,7 @@ consistency. Performance analytics and lightweight gamification to improve data 
 assignment and escalation workflows triggered directly from alerts or diagnostic recommendations.
 
 
-JUANTREEPH STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 3
+AQUILLARAI STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 3
 
 6. Investor, Partner & Buyer Experience Layer
 
@@ -101,7 +101,7 @@ modeling (e.g., expansion impact on CO2 sequestration and projected resin output
 
 7. Monetization & Value-Add Activation
 
-Full Carbon Credits engine with verification pathways and direct payout or reinvestment options. Premium "JuanTree
+Full Carbon Credits engine with verification pathways and direct payout or reinvestment options. Premium "AquillarAi
 Certified Healthy Plantation" tier that supports price premiums in B2B negotiations. Future data licensing / anonymized
 insights marketplace (aggregate health and performance data under strict governance). Integration hooks to future
 extraction facility QC systems and perfumery formulation databases.
@@ -137,7 +137,7 @@ development, and partnership negotiation timelines.
 +------------------------------+------------+-------------------------------------------------------------------+
 
 
-JUANTREEPH STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 4
+AQUILLARAI STRATEGIC ENHANCEMENT ROADMAP | CONFIDENTIAL                                                    Page 4
 
 EXPECTED STRATEGIC RETURNS
 
@@ -147,7 +147,7 @@ Partnership Acceleration — Demonstrable quality predictability and real-time h
 supply risk, accelerating path to "approved supplier" status and preferred-partner positioning with Givaudan,
 dsm-firmenich, Symrise, and Fragrance Du Bois.
 
-Negotiation Leverage & Pricing Power — "JuanTree Verified" provenance and health certification support premium
+Negotiation Leverage & Pricing Power — "AquillarAi Verified" provenance and health certification support premium
 pricing and volume commitments in offtake agreements. Buyer API access becomes a differentiator in exclusivity
 discussions.
 
@@ -170,11 +170,11 @@ platform in partnership discussions as evidence of end-to-end control, science-b
 sustainability — the precise combination that converts commodity agarwood conversations into long-term strategic
 offtake and joint-venture agreements.
 
-JuanTreePH is not merely a supporting application. It is the digital nervous system of the plantation division and a
+AquillarAi is not merely a supporting application. It is the digital nervous system of the plantation division and a
 core strategic asset that will determine the corporation's trajectory toward becoming Southeast Asia's leading
 science-driven, traceable supplier of premium fragrance and flavour raw materials.
 
                                        — End of Document —
 
               Prepared for internal strategy and selected strategic partner discussions.
-                          JuanTreePH | ABAQ Oudh & Agarwood | PAIBRI
+                          AquillarAi | ABAQ Oudh & Agarwood | PAIBRI

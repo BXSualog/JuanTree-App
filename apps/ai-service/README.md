@@ -1,4 +1,4 @@
-# JuanTreePH — Plant Doctor AI Service
+# AquillarAi — Plant Doctor AI Service
 
 Python (FastAPI) microservice that analyzes a tree photo and returns a
 structured diagnosis used by the mobile **Dr Juan / Tree Scan** flow.

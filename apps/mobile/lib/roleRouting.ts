@@ -1,4 +1,4 @@
-import type { AuthUser } from "@juantreeph/shared";
+import type { AuthUser } from "@aquillarai/shared";
 
 export function getRoleHomeHref(role: AuthUser["role"] | undefined | null): string {
   switch (role) {

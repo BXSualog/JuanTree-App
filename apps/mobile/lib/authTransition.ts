@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import type { AuthUser } from "@juantreeph/shared";
+import type { AuthUser } from "@aquillarai/shared";
 import { getRoleHomeHref } from "./roleRouting";
 
 /** Route through the splash transition before opening the role home screen. */

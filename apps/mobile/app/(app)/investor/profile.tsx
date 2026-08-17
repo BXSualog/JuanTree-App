@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import type { ComponentProps } from "react";
@@ -9,7 +20,7 @@ import { shadows } from "../../../constants/shadows";
 import { colors, layout, radii } from "../../../constants/theme";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useLogoutConfirm } from "../../../hooks/useLogoutConfirm";
-import { api } from "../../../lib/api";
+import { api, type ApiNotificationPrefs } from "../../../lib/api";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -19,10 +30,24 @@ interface PortfolioSummary {
   plotCount: number;
 }
 
+const DEFAULT_PREFS: ApiNotificationPrefs = {
+  messages: true,
+  fieldVisits: true,
+  healthAlerts: true,
+  pushEnabled: true,
+};
+
 export default function InvestorProfileScreen() {
-  const { user, accessToken } = useAuth();
+  const { user, accessToken, updateUser } = useAuth();
   const { showLogoutConfirm, logoutModal } = useLogoutConfirm();
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [fullName, setFullName] = useState(user?.fullName ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [prefs, setPrefs] = useState<ApiNotificationPrefs>(DEFAULT_PREFS);
+  const [savingPrefs, setSavingPrefs] = useState(false);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -31,6 +56,59 @@ export default function InvestorProfileScreen() {
       .then((data) => setSummary(data.summary))
       .catch(() => setSummary(null));
   }, [accessToken]);
+
+  useEffect(() => {
+    setFullName(user?.fullName ?? "");
+    setPhone(user?.phone ?? "");
+  }, [user?.fullName, user?.phone]);
+
+  async function openPrefs() {
+    if (!accessToken) return;
+    setPrefsOpen(true);
+    try {
+      const data = await api.getNotificationPreferences(accessToken);
+      setPrefs(data.preferences);
+    } catch {
+      setPrefs(DEFAULT_PREFS);
+    }
+  }
+
+  async function saveProfile() {
+    if (!accessToken) return;
+    const trimmedName = fullName.trim();
+    if (trimmedName.length < 2) {
+      Alert.alert("Invalid name", "Full name must be at least 2 characters.");
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const { user: next } = await api.updateProfile(accessToken, {
+        fullName: trimmedName,
+        phone: phone.trim() ? phone.trim() : null,
+      });
+      await updateUser(next);
+      setEditOpen(false);
+      Alert.alert("Profile updated");
+    } catch (error) {
+      Alert.alert("Could not save", error instanceof Error ? error.message : "Try again.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function savePrefs(next: ApiNotificationPrefs) {
+    if (!accessToken) return;
+    setPrefs(next);
+    setSavingPrefs(true);
+    try {
+      const data = await api.updateNotificationPreferences(accessToken, next);
+      setPrefs(data.preferences);
+    } catch (error) {
+      Alert.alert("Could not save preferences", error instanceof Error ? error.message : "Try again.");
+    } finally {
+      setSavingPrefs(false);
+    }
+  }
 
   const appVersion = Constants.expoConfig?.version ?? "1.0.0";
 
@@ -48,12 +126,12 @@ export default function InvestorProfileScreen() {
         </View>
         <Text style={styles.name}>{user?.fullName}</Text>
         <Text style={styles.email}>{user?.email}</Text>
+        {user?.phone ? <Text style={styles.phone}>{user.phone}</Text> : null}
         <View style={styles.roleBadge}>
           <Text style={styles.role}>{user?.role}</Text>
         </View>
       </View>
 
-      {/* Investment summary */}
       {summary && summary.totalTrees > 0 ? (
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>YOUR PORTFOLIO</Text>
@@ -69,42 +147,36 @@ export default function InvestorProfileScreen() {
         </View>
       ) : null}
 
-      {/* Account */}
       <Text style={styles.groupLabel}>Account</Text>
+      <MenuItem icon="create-outline" label="Edit profile" onPress={() => setEditOpen(true)} />
       <MenuItem
-        icon="create-outline"
-        label="Edit profile"
-        onPress={() => Alert.alert("Edit profile", "Profile editing is coming soon.")}
+        icon="leaf-outline"
+        label="Browse & invest"
+        onPress={() => router.push("/(app)/investor/invest")}
       />
       <MenuItem
         icon="leaf-outline"
         label="Become a Steward"
         onPress={() => router.push("/(app)/steward-apply")}
       />
-      <MenuItem
-        icon="notifications-outline"
-        label="Notification preferences"
-        onPress={() => Alert.alert("Notifications", "Notification preferences are coming soon.")}
-      />
+      <MenuItem icon="notifications-outline" label="Notification preferences" onPress={openPrefs} />
 
-      {/* About */}
       <Text style={styles.groupLabel}>About</Text>
       <MenuItem
         icon="shield-checkmark-outline"
         label="Privacy Policy"
-        onPress={() => Linking.openURL("https://juantree.ph/privacy").catch(() => {})}
+        onPress={() => Linking.openURL("https://aquillarai.com/privacy").catch(() => {})}
       />
       <MenuItem
         icon="document-text-outline"
         label="Terms of Use"
-        onPress={() => Linking.openURL("https://juantree.ph/terms").catch(() => {})}
+        onPress={() => Linking.openURL("https://aquillarai.com/terms").catch(() => {})}
       />
       <View style={styles.versionRow}>
         <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
-        <Text style={styles.versionText}>JuanTree v{appVersion}</Text>
+        <Text style={styles.versionText}>AquillarAi v{appVersion}</Text>
       </View>
 
-      {/* Danger zone */}
       <View style={styles.dangerZone}>
         <Pressable
           style={[styles.menuItem, styles.logout]}
@@ -119,7 +191,87 @@ export default function InvestorProfileScreen() {
         </Pressable>
       </View>
       {logoutModal}
+
+      <Modal visible={editOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setEditOpen(false)}>
+        <View style={styles.modalWrap}>
+          <Text style={styles.modalTitle}>Edit profile</Text>
+          <Text style={styles.fieldLabel}>Full name</Text>
+          <TextInput style={styles.input} value={fullName} onChangeText={setFullName} />
+          <Text style={styles.fieldLabel}>Phone</Text>
+          <TextInput
+            style={styles.input}
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="Optional"
+            placeholderTextColor={colors.textMuted}
+          />
+          <Pressable style={styles.modalBtn} onPress={saveProfile} disabled={savingProfile}>
+            {savingProfile ? <ActivityIndicator color="#fff" /> : <Text style={styles.modalBtnText}>Save</Text>}
+          </Pressable>
+          <Pressable onPress={() => setEditOpen(false)}>
+            <Text style={styles.modalCancel}>Cancel</Text>
+          </Pressable>
+        </View>
+      </Modal>
+
+      <Modal visible={prefsOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPrefsOpen(false)}>
+        <View style={styles.modalWrap}>
+          <Text style={styles.modalTitle}>Notification preferences</Text>
+          <PrefRow
+            label="Messages"
+            value={prefs.messages}
+            disabled={savingPrefs}
+            onChange={(messages) => savePrefs({ ...prefs, messages })}
+          />
+          <PrefRow
+            label="Field visits"
+            value={prefs.fieldVisits}
+            disabled={savingPrefs}
+            onChange={(fieldVisits) => savePrefs({ ...prefs, fieldVisits })}
+          />
+          <PrefRow
+            label="Health alerts"
+            value={prefs.healthAlerts}
+            disabled={savingPrefs}
+            onChange={(healthAlerts) => savePrefs({ ...prefs, healthAlerts })}
+          />
+          <PrefRow
+            label="Push notifications"
+            value={prefs.pushEnabled}
+            disabled={savingPrefs}
+            onChange={(pushEnabled) => savePrefs({ ...prefs, pushEnabled })}
+          />
+          <Pressable onPress={() => setPrefsOpen(false)} style={{ marginTop: 20 }}>
+            <Text style={styles.modalCancel}>Done</Text>
+          </Pressable>
+        </View>
+      </Modal>
     </ScreenLayout>
+  );
+}
+
+function PrefRow({
+  label,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <View style={styles.prefRow}>
+      <Text style={styles.prefLabel}>{label}</Text>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        disabled={disabled}
+        trackColor={{ true: colors.primary, false: colors.border }}
+      />
+    </View>
   );
 }
 
@@ -170,6 +322,7 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 28, fontWeight: "800", color: colors.primaryDark },
   name: { fontSize: 20, fontWeight: "800", color: colors.text },
   email: { fontSize: 14, color: colors.textMuted, marginTop: 4 },
+  phone: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
   roleBadge: {
     marginTop: 12,
     backgroundColor: colors.primary,
@@ -178,7 +331,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   role: { color: "#fff", fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
-
   summaryCard: {
     backgroundColor: colors.primaryDark,
     borderRadius: radii.card,
@@ -198,7 +350,6 @@ const styles = StyleSheet.create({
   summaryValue: { fontSize: 18, fontWeight: "800", color: colors.mint },
   summaryStatLabel: { fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: "600", textAlign: "center" },
   summaryDivider: { width: 1, height: 30, backgroundColor: "rgba(255,255,255,0.15)" },
-
   groupLabel: {
     fontSize: 11,
     fontWeight: "800",
@@ -228,7 +379,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   menuText: { flex: 1, fontSize: 15, color: colors.text, fontWeight: "600" },
-
   versionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -237,7 +387,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   versionText: { fontSize: 12, color: colors.textMuted, fontWeight: "500" },
-
   dangerZone: {
     marginTop: 8,
     borderTopWidth: 1,
@@ -247,4 +396,58 @@ const styles = StyleSheet.create({
   logout: { marginBottom: 0 },
   logoutIcon: { backgroundColor: "#FDECEC" },
   logoutText: { flex: 1, fontSize: 15, color: colors.danger, fontWeight: "700" },
+  modalWrap: {
+    flex: 1,
+    backgroundColor: colors.background,
+    padding: 24,
+    paddingTop: 40,
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: "900",
+    color: colors.text,
+    marginBottom: 20,
+  },
+  fieldLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.textMuted,
+    marginBottom: 6,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.input,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: colors.text,
+    backgroundColor: colors.surface,
+    marginBottom: 14,
+  },
+  modalBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.input,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  modalBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  modalCancel: {
+    textAlign: "center",
+    marginTop: 16,
+    color: colors.textMuted,
+    fontWeight: "700",
+  },
+  prefRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: colors.surface,
+    borderRadius: radii.input,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 10,
+  },
+  prefLabel: { fontSize: 15, fontWeight: "600", color: colors.text },
 });

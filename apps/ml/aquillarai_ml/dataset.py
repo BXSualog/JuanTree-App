@@ -8,7 +8,7 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
-from jtp_ml.config import DISEASE_MULTILABEL_KEYS
+from aquillarai_ml.config import DISEASE_MULTILABEL_KEYS
 
 
 class SpeciesFolderDataset(Dataset):

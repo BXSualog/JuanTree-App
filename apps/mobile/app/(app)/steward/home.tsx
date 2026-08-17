@@ -240,7 +240,7 @@ export default function StewardHomeScreen() {
           tint="#FDECEC"
           icon="alert-circle-outline"
           color={colors.atRisk}
-          label="At risk"
+          label="Intensive Care"
           value={atRiskCount}
           onPress={() =>
             router.push({

@@ -1,4 +1,4 @@
-# JuanTreePH ML Training — Dr Juan / Plant Doctor
+# AquillarAi ML Training — Dr Juan / Plant Doctor
 
 Aquilaria-first species and disease model training for the Plant Doctor AI service.
 
@@ -7,7 +7,7 @@ Aquilaria-first species and disease model training for the Plant Doctor AI servi
 ```
 apps/ml/
   configs/           YAML training configs
-  jtp_ml/            Shared Python modules
+  aquillarai_ml/            Shared Python modules
   scripts/           Download, prepare, train, evaluate, export
   data/              Raw + processed datasets (gitignored contents)
   models/            Exported ONNX/TFLite artifacts + manifest.json

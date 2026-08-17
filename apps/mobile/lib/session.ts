@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import type { AuthUser } from "@juantreeph/shared";
+import type { AuthUser } from "@aquillarai/shared";
 
 const KEYS = {
   accessToken: "jt_access_token",

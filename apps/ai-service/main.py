@@ -1,5 +1,5 @@
 """
-JuanTreePH Plant Doctor — AI analysis service.
+AquillarAi Plant Doctor — AI analysis service.
 
 FastAPI microservice that accepts a tree photo and returns a structured
 diagnosis: species, dimension estimates, health score, and disease findings.
@@ -21,7 +21,7 @@ from ml_inference import get_model_info, init_models, predict_tree_gate
 init_models()
 
 app = FastAPI(
-    title="JuanTreePH Plant Doctor AI",
+    title="AquillarAi Plant Doctor AI",
     description="Tree image analysis: species, dimensions, health, and disease detection.",
     version="2.0.0",
 )

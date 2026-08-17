@@ -398,7 +398,7 @@ onMounted(loadStewards);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1.25rem;
+  padding: 0.85rem var(--jt-table-pad-x);
   border-bottom: 1px solid var(--jt-border);
   background: var(--jt-surface);
 }
@@ -415,28 +415,16 @@ onMounted(loadStewards);
 }
 
 .stewards-loading {
-  padding: 1.5rem 1.25rem;
+  padding: 1.5rem var(--jt-table-pad-x);
   font-size: 0.85rem;
   color: var(--jt-sage);
 }
 .stewards-empty {
-  margin: 1rem 1.25rem 1.25rem;
+  margin: 1rem var(--jt-table-pad-x) 1.25rem;
 }
 
 .stewards-table-wrap {
   overflow-x: auto;
-}
-.stewards-table {
-  width: 100%;
-  font-size: 0.8125rem;
-}
-.stewards-table th {
-  padding: 0.6rem 1.25rem;
-}
-.stewards-table td {
-  padding: 0.7rem 1.25rem;
-  border-bottom: 1px solid #f0f4f2;
-  vertical-align: middle;
 }
 .stewards-table__person {
   display: flex;
@@ -480,7 +468,7 @@ onMounted(loadStewards);
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: 0.875rem 1.25rem;
+  padding: 0.875rem var(--jt-table-pad-x);
   border-top: 1px solid var(--jt-border);
 }
 .stewards-pagination__btn {

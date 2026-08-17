@@ -105,7 +105,7 @@ export function TreeTagQrScannerView({ onScan, onClose }: TreeTagQrScannerViewPr
           </View>
           <Text style={styles.permissionTitle}>Camera access needed</Text>
           <Text style={styles.permissionText}>
-            JuanTreePH needs your camera to read QR codes on physical tree tags in the field.
+            AquillarAi needs your camera to read QR codes on physical tree tags in the field.
           </Text>
           <Pressable style={styles.permissionBtn} onPress={() => requestPermission()}>
             <Ionicons name="camera" size={18} color={colors.surface} />
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.75)",
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     flexDirection: "column",
   },
   dimTop: {
@@ -484,13 +484,13 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   frameLoading: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.25)",
   },
   frameSuccess: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(27, 67, 50, 0.55)",

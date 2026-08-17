@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import torchvision.transforms as T
 
-from jtp_ml.config import IMAGE_SIZE
+from aquillarai_ml.config import IMAGE_SIZE
 
 
 def train_transforms() -> T.Compose:

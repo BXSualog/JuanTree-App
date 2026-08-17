@@ -8,8 +8,8 @@ const assetsDir = path.resolve(__dirname, "../assets");
 
 const sourceDir = "C:/Users/ASUS/.cursor/projects/c-Users-ASUS-Documents-BX-Files-BX-Work-Code-JuanTreePH/assets";
 
-const iconSource = path.join(sourceDir, "juantree-icon-source.png");
-const splashSource = path.join(sourceDir, "juantree-splash-source.png");
+const iconSource = path.join(sourceDir, "aquillarai-icon-source.png");
+const splashSource = path.join(sourceDir, "aquillarai-splash-source.png");
 
 const BRAND_GREEN = { r: 27, g: 122, b: 61 };
 const SPLASH_BG = { r: 238, g: 248, b: 241 };

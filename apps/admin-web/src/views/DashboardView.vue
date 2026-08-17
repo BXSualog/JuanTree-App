@@ -41,7 +41,16 @@
             <p class="empty-state__text">All clear — no urgent items right now.</p>
           </div>
           <div v-else class="space-y-2">
-            <div v-for="item in needsAttention" :key="item.id" class="attention-item">
+            <div
+              v-for="item in needsAttention"
+              :key="item.id"
+              class="attention-item"
+              :class="{
+                'attention-item--urgent': item.level === 'URGENT',
+                'attention-item--action': item.level === 'ACTION_REQUIRED',
+                'attention-item--monitoring': item.level === 'MONITORING',
+              }"
+            >
               <div>
                 <p class="font-semibold text-[#1B4332]">{{ item.title }}</p>
                 <p class="mt-0.5 text-sm text-[#52796F]">{{ item.detail }}</p>
@@ -167,7 +176,7 @@ const statCards = computed(() => {
     { label: "Active plots", value: stats.value.activePlots, icon: MapPin, tone: "green" as const },
     { label: "Total trees", value: stats.value.totalTrees, icon: TreePine, tone: "teal" as const },
     {
-      label: "At-risk trees",
+      label: "Intensive Care trees",
       value: `${stats.value.atRiskPercent}%`,
       icon: AlertTriangle,
       tone: "red" as const,

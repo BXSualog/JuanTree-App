@@ -145,6 +145,12 @@ export default function InvestorTabsLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="invest"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

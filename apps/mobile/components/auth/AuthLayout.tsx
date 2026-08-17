@@ -45,7 +45,7 @@ export function AuthLayout({ children, footer, topSpacing = 0 }: AuthLayoutProps
                   <Ionicons name="leaf" size={28} color={colors.primary} />
                 </View>
               </View>
-              <Text style={styles.brand}>JuanTree</Text>
+              <Text style={styles.brand}>AquillarAi</Text>
               <Text style={styles.tagline}>Grow, protect, and steward Philippine trees</Text>
             </View>
 

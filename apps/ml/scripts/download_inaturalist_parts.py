@@ -20,7 +20,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import PART_KEYWORDS, RAW_ROOT, TREE_PART_CLASSES  # noqa: E402
+from aquillarai_ml.config import PART_KEYWORDS, RAW_ROOT, TREE_PART_CLASSES  # noqa: E402
 
 API = "https://api.inaturalist.org/v1/observations"
 TAXON = "Aquilaria malaccensis"

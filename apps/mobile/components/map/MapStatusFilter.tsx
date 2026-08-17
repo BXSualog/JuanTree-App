@@ -13,8 +13,8 @@ interface MapStatusFilterProps {
 const OPTIONS: { key: MapStatusFilterValue; label: string; color?: string }[] = [
   { key: "ALL", label: "All" },
   { key: "HEALTHY", label: "Healthy", color: colors.healthy },
-  { key: "MONITORING", label: "Monitor", color: colors.monitoring },
-  { key: "AT_RISK", label: "At risk", color: colors.atRisk },
+  { key: "MONITORING", label: "Due Care", color: colors.monitoring },
+  { key: "AT_RISK", label: "Intensive Care", color: colors.atRisk },
 ];
 
 export function MapStatusFilter({ value, onChange }: MapStatusFilterProps) {

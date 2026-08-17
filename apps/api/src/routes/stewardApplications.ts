@@ -1,4 +1,4 @@
-import { stewardApplicationSchema } from "@juantreeph/shared";
+import { stewardApplicationSchema } from "@aquillarai/shared";
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole, type AuthedRequest } from "../middleware/auth";

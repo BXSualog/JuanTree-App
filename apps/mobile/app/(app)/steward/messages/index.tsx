@@ -41,7 +41,7 @@ export default function StewardMessagesScreen() {
       loading={loading}
       refreshing={refreshing}
       onRefresh={handleRefresh}
-      subtitle="Conversations with your investors"
+      subtitle="Conversations with your co-planters"
       profileRoute="/(app)/steward/profile"
       showActivePlotsFilter={false}
       onThreadPress={(thread) => router.push(`/(app)/steward/messages/${thread.id}`)}

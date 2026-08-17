@@ -38,7 +38,7 @@ export default function SignupScreen() {
   return (
     <AuthScreenShell
       title="Create account"
-      subtitle="Join JuanTree to diagnose, monitor, and steward trees"
+      subtitle="Join AquillarAi to diagnose, monitor, and steward trees"
       footer={
         <Text style={styles.footer}>
           Already have an account?{" "}

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import PROCESSED_ROOT, SPECIES_A1_CLASSES, SPECIES_A2_CLASSES  # noqa: E402
+from aquillarai_ml.config import PROCESSED_ROOT, SPECIES_A1_CLASSES, SPECIES_A2_CLASSES  # noqa: E402
 
 
 def _noise(w: int, h: int, base: tuple[int, int, int], spread: int = 40) -> Image.Image:

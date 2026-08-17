@@ -1,4 +1,6 @@
+import { useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Dimensions,
   Image,
   Modal,
@@ -13,12 +15,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shadows } from "../constants/shadows";
 import { colors, radii } from "../constants/theme";
-import { formatDiameterInches } from "../lib/api";
-import type { ApiTree } from "../lib/api";
+import { api, formatDiameterInches, type ApiTree, type ApiTreeMetric } from "../lib/api";
+import { useAuth } from "../contexts/AuthContext";
 import { openTreeScan } from "../lib/plantDoctorRoutes";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const HERO_HEIGHT = 260;
+const CHART_H = 64;
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -45,9 +48,9 @@ function getStatusLabel(status: string): string {
     case "HEALTHY":
       return "Healthy";
     case "MONITORING":
-      return "Monitoring";
+      return "Due Care";
     case "AT_RISK":
-      return "At Risk";
+      return "Intensive Care";
     default:
       return "Inactive";
   }
@@ -66,21 +69,43 @@ function soilMoisturePercent(level: number | null | undefined): string {
   return `${level * 20}%`;
 }
 
-/* ─── Sparkline chart (simple bar-based growth trend) ─── */
-const MOCK_GROWTH = [0.3, 0.42, 0.38, 0.55, 0.62, 0.58, 0.7, 0.75];
-const BAR_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
-const CHART_H = 64;
+function formatMetricLabel(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
 
-function GrowthChart() {
-  const barW = (SCREEN_W - 88) / MOCK_GROWTH.length;
+function GrowthChart({ metrics }: { metrics: ApiTreeMetric[] }) {
+  const points = useMemo(() => {
+    const withHeight = metrics
+      .filter((m) => m.heightM != null && Number.isFinite(m.heightM))
+      .slice()
+      .sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime());
+    return withHeight.length ? withHeight : metrics.slice().sort(
+      (a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime(),
+    );
+  }, [metrics]);
+
+  if (points.length === 0) {
+    return (
+      <Text style={chartStyles.empty}>
+        No measurement history yet. Growth will appear after steward field visits.
+      </Text>
+    );
+  }
+
+  const values = points.map((p) => p.heightM ?? p.diameterCm ?? p.healthScore ?? 0);
+  const max = Math.max(...values, 0.01);
+  const barW = (SCREEN_W - 88) / Math.max(points.length, 1);
+
   return (
     <View>
       <View style={chartStyles.chartWrap}>
-        {MOCK_GROWTH.map((v, i) => {
-          const isLast = i === MOCK_GROWTH.length - 1;
+        {points.map((point, i) => {
+          const v = values[i] / max;
+          const isLast = i === points.length - 1;
           const barH = Math.max(8, Math.round(v * CHART_H));
           return (
-            <View key={i} style={[chartStyles.barCol, { width: barW }]}>
+            <View key={point.recordedAt + i} style={[chartStyles.barCol, { width: barW }]}>
               <View style={chartStyles.barBg}>
                 <View
                   style={[
@@ -88,7 +113,7 @@ function GrowthChart() {
                     {
                       height: barH,
                       backgroundColor: isLast ? colors.primary : colors.sage,
-                      opacity: isLast ? 1 : 0.55 + i * 0.04,
+                      opacity: isLast ? 1 : 0.55 + (i / points.length) * 0.35,
                     },
                   ]}
                 />
@@ -98,13 +123,15 @@ function GrowthChart() {
         })}
       </View>
       <View style={chartStyles.labelRow}>
-        {BAR_LABELS.map((l, i) => (
-          <Text key={i} style={[chartStyles.barLabel, { width: barW }]}>
-            {l}
+        {points.map((point, i) => (
+          <Text key={point.recordedAt + i} style={[chartStyles.barLabel, { width: barW }]} numberOfLines={1}>
+            {formatMetricLabel(point.recordedAt)}
           </Text>
         ))}
       </View>
-      <Text style={chartStyles.chartNote}>Last 3 Months</Text>
+      <Text style={chartStyles.chartNote}>
+        {points.some((p) => p.heightM != null) ? "Height (m)" : "Live metric history"}
+      </Text>
     </View>
   );
 }
@@ -122,9 +149,9 @@ const chartStyles = StyleSheet.create({
   labelRow: { flexDirection: "row", marginTop: 4 },
   barLabel: { fontSize: 9, color: colors.textMuted, textAlign: "center", fontWeight: "600" },
   chartNote: { fontSize: 10, color: colors.primary, fontWeight: "700", marginTop: 6, alignSelf: "flex-end" },
+  empty: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
 });
 
-/* ─── Timeline item ─── */
 interface TimelineItemProps {
   date: string;
   title: string;
@@ -187,7 +214,6 @@ const tlStyles = StyleSheet.create({
   desc: { fontSize: 12, color: colors.textMuted, marginTop: 3, lineHeight: 17 },
 });
 
-/* ─── Stat pill ─── */
 function StatPill({ icon, label, value }: { icon: IoniconName; label: string; value: string }) {
   return (
     <View style={styles.statPill}>
@@ -198,7 +224,6 @@ function StatPill({ icon, label, value }: { icon: IoniconName; label: string; va
   );
 }
 
-/* ─── Section card ─── */
 function SectionCard({ icon, title, children }: { icon: IoniconName; title: string; children: React.ReactNode }) {
   return (
     <View style={styles.sectionCard}>
@@ -213,7 +238,6 @@ function SectionCard({ icon, title, children }: { icon: IoniconName; title: stri
   );
 }
 
-/* ─── Soil row ─── */
 function SoilRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.soilRow}>
@@ -223,14 +247,47 @@ function SoilRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-/* ─── Main modal ─── */
 export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
   const insets = useSafeAreaInsets();
+  const { accessToken } = useAuth();
+  const [metrics, setMetrics] = useState<ApiTreeMetric[]>([]);
+  const [detailTree, setDetailTree] = useState<ApiTree | null>(tree);
+  const [loadingMetrics, setLoadingMetrics] = useState(false);
 
-  if (!tree) return null;
+  useEffect(() => {
+    setDetailTree(tree);
+    setMetrics([]);
+    if (!tree || !accessToken) return;
 
-  const statusColor = getStatusColor(tree.status);
-  const statusLabel = getStatusLabel(tree.status);
+    let active = true;
+    setLoadingMetrics(true);
+    api
+      .getTreeDetail(accessToken, tree.id)
+      .then((data) => {
+        if (!active) return;
+        setDetailTree({ ...tree, ...data.tree });
+        setMetrics(data.metrics);
+      })
+      .catch(() => {
+        if (active) setMetrics([]);
+      })
+      .finally(() => {
+        if (active) setLoadingMetrics(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [tree?.id, accessToken]);
+
+  if (!tree || !detailTree) return null;
+
+  const statusColor = getStatusColor(detailTree.status);
+  const statusLabel = getStatusLabel(detailTree.status);
+  const timeline = metrics
+    .slice()
+    .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime())
+    .slice(0, 5);
 
   return (
     <Modal
@@ -240,16 +297,14 @@ export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        {/* Scrollable — hero + all content scroll together */}
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 32 }]}
           showsVerticalScrollIndicator={false}
         >
-          {/* Hero image inside scroll */}
           <View style={styles.heroWrap}>
-            {tree.photoUrl ? (
-              <Image source={{ uri: tree.photoUrl }} style={styles.heroImg} resizeMode="cover" />
+            {detailTree.photoUrl ? (
+              <Image source={{ uri: detailTree.photoUrl }} style={styles.heroImg} resizeMode="cover" />
             ) : (
               <LinearGradient
                 colors={[colors.primaryDark, colors.primary, colors.sage]}
@@ -261,7 +316,6 @@ export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
               </LinearGradient>
             )}
 
-            {/* Bottom overlay with status */}
             <LinearGradient
               colors={["transparent", "rgba(0,0,0,0.72)"]}
               style={styles.heroBottomGradient}
@@ -275,58 +329,71 @@ export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
             </LinearGradient>
           </View>
 
-          {/* Species & location */}
           <View style={styles.titleBlock}>
-            <Text style={styles.speciesName}>{tree.species}</Text>
+            <Text style={styles.speciesName}>{detailTree.species}</Text>
             <Text style={styles.locationLine}>
-              {tree.tag} · {tree.plot}
+              {detailTree.tag} · {detailTree.plot}
             </Text>
           </View>
 
-          {/* Stats pills */}
           <View style={styles.statsRow}>
-            <StatPill icon="arrow-up-outline" label="HEIGHT" value={tree.height ?? "—"} />
+            <StatPill icon="arrow-up-outline" label="HEIGHT" value={detailTree.height ?? "—"} />
             <View style={styles.statDivider} />
-            <StatPill icon="resize-outline" label="DIAMETER" value={formatDiameterInches(tree.diameter) ?? "—"} />
+            <StatPill icon="resize-outline" label="DIAMETER" value={formatDiameterInches(detailTree.diameter) ?? "—"} />
             <View style={styles.statDivider} />
-            <StatPill icon="time-outline" label="AGE" value={formatAge(tree.ageMonths)} />
+            <StatPill icon="time-outline" label="AGE" value={formatAge(detailTree.ageMonths)} />
           </View>
 
-          {/* Soil Analysis */}
           <SectionCard icon="analytics-outline" title="Soil Analysis">
             <SoilRow label="Soil Type" value="—" />
             <View style={styles.soilDivider} />
-            <SoilRow label="Soil Moisture" value={soilMoisturePercent(tree.soilMoisture)} />
+            <SoilRow label="Soil Moisture" value={soilMoisturePercent(detailTree.soilMoisture)} />
             <View style={styles.soilDivider} />
-            <SoilRow label="Age" value={formatAge(tree.ageMonths)} />
+            <SoilRow label="Age" value={formatAge(detailTree.ageMonths)} />
           </SectionCard>
 
-          {/* Growth Trend */}
           <SectionCard icon="trending-up-outline" title="Growth Trend">
-            <GrowthChart />
+            {loadingMetrics ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <GrowthChart metrics={metrics} />
+            )}
           </SectionCard>
 
-          {/* Maintenance Timeline */}
-          <SectionCard icon="calendar-outline" title="Maintenance Timeline">
+          <SectionCard icon="calendar-outline" title="Measurement History">
             <View style={{ marginTop: 8, gap: 0 }}>
-              <TimelineItem
-                type="scheduled"
-                date="Scheduled Visit"
-                title="Scheduled Visit"
-                description="Fertilizer & Soil Nutrition Brand"
-              />
-              <TimelineItem
-                type="completed"
-                date="Oct 12, 2023"
-                title="Last Visit"
-                description="Routine Pruning & Deadwood Removal"
-              />
-              <TimelineItem
-                type="completed"
-                date="Sept 11, 2023"
-                title="Site Update"
-                description="Soil pH test & Moisture level Audit"
-              />
+              {timeline.length === 0 ? (
+                <Text style={chartStyles.empty}>No field measurements recorded yet.</Text>
+              ) : (
+                timeline.map((entry, index) => (
+                  <TimelineItem
+                    key={entry.recordedAt + index}
+                    type="completed"
+                    date={new Date(entry.recordedAt).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                    title={
+                      entry.heightM != null
+                        ? `Height ${entry.heightM.toFixed(2)} m`
+                        : entry.diameterCm != null
+                          ? `Diameter ${entry.diameterCm.toFixed(1)} cm`
+                          : "Field measurement"
+                    }
+                    description={
+                      [
+                        entry.healthScore != null ? `Health ${entry.healthScore}/100` : null,
+                        entry.soilMoistureLevel != null
+                          ? `Soil moisture ${entry.soilMoistureLevel * 20}%`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "Recorded by steward visit"
+                    }
+                  />
+                ))
+              )}
             </View>
           </SectionCard>
 
@@ -334,7 +401,7 @@ export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
             style={({ pressed }) => [styles.scanBtn, pressed && { opacity: 0.88 }]}
             onPress={() => {
               onClose();
-              openTreeScan({ treeId: tree.id, treeTag: tree.tag });
+              openTreeScan({ treeId: detailTree.id, treeTag: detailTree.tag });
             }}
             accessibilityRole="button"
             accessibilityLabel="Scan this tree with Dr Juan"
@@ -343,22 +410,20 @@ export function TreeDetailModal({ tree, onClose }: TreeDetailModalProps) {
             <Text style={styles.scanBtnText}>Scan with Dr Juan</Text>
           </Pressable>
 
-          {/* Coordinates */}
           <View style={styles.coordRow}>
             <Ionicons name="location-outline" size={13} color={colors.textMuted} />
             <Text style={styles.coordText}>
-              {tree.lat.toFixed(5)}, {tree.lng.toFixed(5)}
+              {detailTree.lat.toFixed(5)}, {detailTree.lng.toFixed(5)}
             </Text>
           </View>
         </ScrollView>
 
-        {/* Floating back button — always visible above the scroll */}
         <View style={[styles.floatingBack, { top: insets.top + 10 }]}>
           <Pressable style={styles.backBtn} onPress={onClose} hitSlop={10}>
             <Ionicons name="chevron-back" size={20} color="#fff" />
           </Pressable>
           <View style={styles.treeIdBadge}>
-            <Text style={styles.treeIdText}>Tree ID: #{tree.tag}</Text>
+            <Text style={styles.treeIdText}>Tree ID: #{detailTree.tag}</Text>
           </View>
           <View style={{ width: 38 }} />
         </View>
@@ -372,8 +437,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-
-  /* ── Hero ── */
   heroWrap: {
     height: HERO_HEIGHT,
     marginHorizontal: -20,
@@ -444,8 +507,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 0.3,
   },
-
-  /* ── Floating back bar (absolute, always on top) ── */
   floatingBack: {
     position: "absolute",
     left: 0,
@@ -456,16 +517,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     zIndex: 10,
   },
-
-  /* ── Scroll content ── */
   scroll: { flex: 1 },
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 0,
     gap: 14,
   },
-
-  /* ── Title block ── */
   titleBlock: { gap: 4 },
   speciesName: {
     fontSize: 28,
@@ -479,8 +536,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontWeight: "500",
   },
-
-  /* ── Stats row ── */
   statsRow: {
     flexDirection: "row",
     backgroundColor: colors.surface,
@@ -513,8 +568,6 @@ const styles = StyleSheet.create({
     height: 36,
     backgroundColor: colors.border,
   },
-
-  /* ── Section card ── */
   sectionCard: {
     backgroundColor: colors.surface,
     borderRadius: radii.input,
@@ -541,8 +594,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     letterSpacing: -0.1,
   },
-
-  /* ── Soil rows ── */
   soilRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -564,8 +615,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     marginHorizontal: -4,
   },
-
-  /* ── Dr Juan scan ── */
   scanBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -581,8 +630,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: colors.surface,
   },
-
-  /* ── Coordinates ── */
   coordRow: {
     flexDirection: "row",
     alignItems: "center",

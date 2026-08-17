@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -24,6 +25,8 @@ interface MessagesInboxProps {
   subtitle?: string;
   profileRoute?: "/(app)/investor/profile" | "/(app)/steward/profile";
   showActivePlotsFilter?: boolean;
+  onStartChat?: () => void;
+  emptyCtaLabel?: string;
 }
 
 function filterThreads(
@@ -55,6 +58,8 @@ export function MessagesInbox({
   subtitle = "Your steward conversations",
   profileRoute = "/(app)/investor/profile",
   showActivePlotsFilter = true,
+  onStartChat,
+  emptyCtaLabel = "Start a conversation",
 }: MessagesInboxProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MessageFilter>("all");
@@ -102,8 +107,13 @@ export function MessagesInbox({
               <Text style={styles.emptyText}>
                 {filter !== "all" || query
                   ? "Try a different search or filter."
-                  : "Messages about your plots will appear here."}
+                  : "Start a thread with your plot steward to ask questions or get updates."}
               </Text>
+              {onStartChat && filter === "all" && !query ? (
+                <Pressable style={styles.emptyCta} onPress={onStartChat}>
+                  <Text style={styles.emptyCtaText}>{emptyCtaLabel}</Text>
+                </Pressable>
+              ) : null}
             </View>
           }
           renderItem={({ item }) => <ThreadCard thread={item} onPress={() => onThreadPress(item)} />}
@@ -133,7 +143,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: layout.screenPaddingX,
-    paddingBottom: layout.screenPaddingBottom,
+    paddingBottom: 88,
     paddingTop: 8,
   },
   listEmpty: {
@@ -156,5 +166,17 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: colors.textMuted,
     lineHeight: 21,
+  },
+  emptyCta: {
+    marginTop: 12,
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  emptyCtaText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: 14,
   },
 });

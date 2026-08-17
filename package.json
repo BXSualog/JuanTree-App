@@ -1,15 +1,15 @@
 {
-  "name": "juantreeph",
+  "name": "aquillarai",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev --workspace=@juantreeph/api",
-    "dev:admin": "npm run dev --workspace=@juantreeph/admin-web",
-    "dev:mobile": "npm run start --workspace=@juantreeph/mobile",
-    "build:mobile:dev:android": "npm run build:dev:android --workspace=@juantreeph/mobile",
+    "dev:api": "npm run dev --workspace=@aquillarai/api",
+    "dev:admin": "npm run dev --workspace=@aquillarai/admin-web",
+    "dev:mobile": "npm run start --workspace=@aquillarai/mobile",
+    "build:mobile:dev:android": "npm run build:dev:android --workspace=@aquillarai/mobile",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
@@ -27,7 +27,8 @@
   "overrides": {
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-native-reanimated": "~4.3.1",
-    "react-native-worklets": "~0.8.3"
+    "react-native": "0.86.2",
+    "react-native-reanimated": "4.5.1",
+    "react-native-worklets": "0.10.1"
   }
 }

@@ -19,7 +19,8 @@ import { ScreenHeader } from "../../components/ScreenHeader";
 import { shadows } from "../../constants/shadows";
 import { colors, layout, radii } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
-import { api, type ApiStewardAssignment, type ApiTree } from "../../lib/api";
+import { api, type ApiMapPlot, type ApiStewardAssignment, type ApiTree } from "../../lib/api";
+import { isPointInPlotBoundary } from "../../lib/geo";
 import { getAccurateCoords, type GeoCoords } from "../../lib/location";
 import { uriToDataUrl } from "../../lib/photoUtils";
 import { submitFieldVisitWithOfflineFallback } from "../../lib/offlineSync";
@@ -39,12 +40,16 @@ export default function StewardQuickVisitScreen() {
   }>();
 
   const [assignments, setAssignments] = useState<ApiStewardAssignment[]>([]);
+  const [plotBoundaries, setPlotBoundaries] = useState<Record<string, unknown>>({});
   const [plotTrees, setPlotTrees] = useState<ApiTree[]>([]);
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null);
   const [selectedTreeId, setSelectedTreeId] = useState<string | null>(null);
   const [location, setLocation] = useState<GeoCoords | null>(null);
   const [locationLoading, setLocationLoading] = useState(true);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [inPlotStatus, setInPlotStatus] = useState<"unknown" | "inside" | "outside" | "no_boundary">(
+    "unknown",
+  );
   const [healthScore, setHealthScore] = useState<number>(4);
   const [notes, setNotes] = useState("");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -53,8 +58,17 @@ export default function StewardQuickVisitScreen() {
 
   const loadAssignments = useCallback(async () => {
     if (!accessToken) return;
-    const data = await api.getStewardAssignments(accessToken);
+    const [data, mapData] = await Promise.all([
+      api.getStewardAssignments(accessToken),
+      api.getTreeMap(accessToken).catch(() => ({ trees: [], plots: [] as ApiMapPlot[] })),
+    ]);
     setAssignments(data.assignments);
+
+    const boundaries: Record<string, unknown> = {};
+    for (const plot of mapData.plots) {
+      boundaries[plot.id] = plot.boundaryGeojson;
+    }
+    setPlotBoundaries(boundaries);
 
     const fromParam = parseParam(plotIdParam);
     const initialPlot =
@@ -67,15 +81,37 @@ export default function StewardQuickVisitScreen() {
     setSelectedTreeId(fromTree ?? null);
   }, [accessToken, plotIdParam, treeIdParam]);
 
+  const evaluateInPlot = useCallback(
+    (coords: GeoCoords | null, plotId: string | null) => {
+      if (!coords || !plotId) {
+        setInPlotStatus("unknown");
+        return;
+      }
+      const boundary = plotBoundaries[plotId];
+      const result = isPointInPlotBoundary(
+        { lat: coords.lat, lng: coords.lng },
+        boundary,
+      );
+      if (result == null) {
+        setInPlotStatus("no_boundary");
+        return;
+      }
+      setInPlotStatus(result ? "inside" : "outside");
+    },
+    [plotBoundaries],
+  );
+
   const refreshLocation = useCallback(async () => {
     setLocationLoading(true);
     setLocationError(null);
     const coords = await getAccurateCoords();
     if (!coords) {
       setLocation(null);
+      setInPlotStatus("unknown");
       setLocationError("Could not get a fresh GPS fix. Enable location services and try again.");
     } else {
       setLocation(coords);
+      evaluateInPlot(coords, selectedPlotId);
       if (coords.accuracyMeters != null && coords.accuracyMeters > 50) {
         setLocationError(
           `GPS accuracy is about ±${Math.round(coords.accuracyMeters)} m. Move outdoors for a fix under 50 m before logging.`,
@@ -83,7 +119,7 @@ export default function StewardQuickVisitScreen() {
       }
     }
     setLocationLoading(false);
-  }, []);
+  }, [evaluateInPlot, selectedPlotId]);
 
   useEffect(() => {
     (async () => {
@@ -102,6 +138,10 @@ export default function StewardQuickVisitScreen() {
       refreshLocation();
     }, [refreshLocation]),
   );
+
+  useEffect(() => {
+    evaluateInPlot(location, selectedPlotId);
+  }, [evaluateInPlot, location, selectedPlotId]);
 
   useEffect(() => {
     if (!accessToken || !selectedPlotId) {
@@ -167,6 +207,21 @@ export default function StewardQuickVisitScreen() {
         return;
       }
 
+      const boundary = selectedPlotId ? plotBoundaries[selectedPlotId] : undefined;
+      const inPlot = isPointInPlotBoundary(
+        { lat: freshCoords.lat, lng: freshCoords.lng },
+        boundary,
+      );
+      if (inPlot === false) {
+        Alert.alert(
+          "Outside plot boundary",
+          "Your GPS point is outside this plot's boundary. Move inside the plot before logging the visit.",
+        );
+        setInPlotStatus("outside");
+        return;
+      }
+      setInPlotStatus(inPlot == null ? "no_boundary" : "inside");
+
       const photoDataUrls: string[] = [];
       if (photoUri) {
         const dataUrl = await uriToDataUrl(photoUri);
@@ -178,7 +233,7 @@ export default function StewardQuickVisitScreen() {
         treeId: selectedTreeId ?? undefined,
         lat: freshCoords.lat,
         lng: freshCoords.lng,
-        accuracyM: freshCoords.accuracyMeters,
+        accuracyM: freshCoords.accuracyMeters ?? undefined,
         notes: notes.trim() || undefined,
         healthScore,
         photoDataUrls: photoDataUrls.length ? photoDataUrls : undefined,
@@ -288,6 +343,19 @@ export default function StewardQuickVisitScreen() {
             </Pressable>
           </View>
           {locationError ? <Text style={styles.gpsError}>{locationError}</Text> : null}
+          {inPlotStatus === "outside" ? (
+            <Text style={styles.gpsError}>
+              You appear to be outside the selected plot boundary.
+            </Text>
+          ) : null}
+          {inPlotStatus === "inside" ? (
+            <Text style={styles.gpsOk}>GPS is inside the plot boundary.</Text>
+          ) : null}
+          {inPlotStatus === "no_boundary" ? (
+            <Text style={styles.gpsMetaInline}>
+              No plot boundary on file — accuracy check only.
+            </Text>
+          ) : null}
         </View>
 
         <Text style={styles.sectionLabel}>ASSIGNED PLOT</Text>
@@ -387,9 +455,12 @@ export default function StewardQuickVisitScreen() {
         ) : null}
 
         <Pressable
-          style={[styles.submitBtn, (saving || !location) && styles.submitBtnDisabled]}
+          style={[
+            styles.submitBtn,
+            (saving || !location || inPlotStatus === "outside") && styles.submitBtnDisabled,
+          ]}
           onPress={handleSubmit}
-          disabled={saving || !location}
+          disabled={saving || !location || inPlotStatus === "outside"}
         >
           {saving ? (
             <ActivityIndicator color={colors.surface} />
@@ -437,6 +508,8 @@ const styles = StyleSheet.create({
   gpsTitle: { fontSize: 14, fontWeight: "700", color: colors.text },
   gpsMeta: { fontSize: 12, fontWeight: "500", color: colors.textMuted },
   gpsError: { fontSize: 12, color: colors.atRisk, marginTop: 10, lineHeight: 17 },
+  gpsOk: { fontSize: 12, color: colors.healthy, marginTop: 10, lineHeight: 17 },
+  gpsMetaInline: { fontSize: 12, color: colors.textMuted, marginTop: 10, lineHeight: 17 },
   refreshBtn: {
     width: 36,
     height: 36,

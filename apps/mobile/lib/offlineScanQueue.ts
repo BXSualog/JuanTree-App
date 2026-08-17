@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import type { FieldObservations } from "./fieldObservations";
 
-const QUEUE_KEY = "juantreeph_offline_scans";
+const QUEUE_KEY = "aquillarai_offline_scans";
 
 export interface QueuedPlantDoctorScan {
   id: string;

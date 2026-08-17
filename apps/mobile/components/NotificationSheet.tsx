@@ -366,7 +366,7 @@ export function NotificationSheet({
 
 const styles = StyleSheet.create({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(27, 67, 50, 0.4)",
   },
   sheet: {

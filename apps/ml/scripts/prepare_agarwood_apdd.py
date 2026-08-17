@@ -14,14 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import (  # noqa: E402
+from aquillarai_ml.config import (  # noqa: E402
     APDD_TO_DISEASE_KEY,
     AGARWOOD_APDD_ZIP,
     MANIFESTS_ROOT,
     PROCESSED_ROOT,
     RAW_ROOT,
 )
-from jtp_ml.dataset import write_manifest  # noqa: E402
+from aquillarai_ml.dataset import write_manifest  # noqa: E402
 
 SPLITS = ("train", "val", "test")
 SPLIT_RATIO = (0.7, 0.15, 0.15)

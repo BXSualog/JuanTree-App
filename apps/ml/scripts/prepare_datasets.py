@@ -16,7 +16,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import (  # noqa: E402
+from aquillarai_ml.config import (  # noqa: E402
     DISEASE_CLASSES,
     DISEASE_MULTILABEL_KEYS,
     MANIFESTS_ROOT,
@@ -24,7 +24,7 @@ from jtp_ml.config import (  # noqa: E402
     RAW_ROOT,
     SPECIES_A2_CLASSES,
 )
-from jtp_ml.dataset import write_manifest  # noqa: E402
+from aquillarai_ml.dataset import write_manifest  # noqa: E402
 
 SPLITS = ("train", "val", "test")
 SPLIT_RATIO = (0.7, 0.15, 0.15)

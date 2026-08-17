@@ -1,4 +1,11 @@
 import { Router } from "express";
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  formatZodError,
+  notificationPrefsSchema,
+  registerDeviceTokenSchema,
+  type NotificationPrefs,
+} from "@aquillarai/shared";
 import { prisma } from "../lib/prisma";
 import { formatRelativeTime } from "../lib/serialize";
 import { requireAuth, type AuthedRequest } from "../middleware/auth";
@@ -23,6 +30,17 @@ function serializeNotification(notification: {
   };
 }
 
+function parsePrefs(raw: unknown): NotificationPrefs {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_NOTIFICATION_PREFS };
+  const prefs = raw as Partial<NotificationPrefs>;
+  return {
+    messages: prefs.messages ?? DEFAULT_NOTIFICATION_PREFS.messages,
+    fieldVisits: prefs.fieldVisits ?? DEFAULT_NOTIFICATION_PREFS.fieldVisits,
+    healthAlerts: prefs.healthAlerts ?? DEFAULT_NOTIFICATION_PREFS.healthAlerts,
+    pushEnabled: prefs.pushEnabled ?? DEFAULT_NOTIFICATION_PREFS.pushEnabled,
+  };
+}
+
 notificationsRouter.get("/", requireAuth, async (req: AuthedRequest, res) => {
   const notifications = await prisma.notification.findMany({
     where: { userId: req.user!.id },
@@ -34,6 +52,66 @@ notificationsRouter.get("/", requireAuth, async (req: AuthedRequest, res) => {
     notifications: notifications.map(serializeNotification),
     unreadCount: notifications.filter((n) => n.readAt == null).length,
   });
+});
+
+notificationsRouter.get("/preferences", requireAuth, async (req: AuthedRequest, res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.user!.id },
+    select: { notificationPrefsJson: true },
+  });
+  return res.json({ preferences: parsePrefs(user?.notificationPrefsJson) });
+});
+
+notificationsRouter.patch("/preferences", requireAuth, async (req: AuthedRequest, res) => {
+  const parsed = notificationPrefsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: formatZodError(parsed.error) });
+  }
+
+  await prisma.user.update({
+    where: { id: req.user!.id },
+    data: { notificationPrefsJson: parsed.data },
+  });
+
+  return res.json({ preferences: parsed.data });
+});
+
+notificationsRouter.post("/device-token", requireAuth, async (req: AuthedRequest, res) => {
+  const parsed = registerDeviceTokenSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: formatZodError(parsed.error) });
+  }
+
+  const { token, platform } = parsed.data;
+  await prisma.devicePushToken.upsert({
+    where: {
+      userId_token: {
+        userId: req.user!.id,
+        token,
+      },
+    },
+    create: {
+      userId: req.user!.id,
+      token,
+      platform,
+    },
+    update: { platform },
+  });
+
+  return res.json({ ok: true });
+});
+
+notificationsRouter.delete("/device-token", requireAuth, async (req: AuthedRequest, res) => {
+  const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+  if (!token) {
+    return res.status(400).json({ error: "token is required" });
+  }
+
+  await prisma.devicePushToken.deleteMany({
+    where: { userId: req.user!.id, token },
+  });
+
+  return res.json({ ok: true });
 });
 
 notificationsRouter.patch("/read-all", requireAuth, async (req: AuthedRequest, res) => {

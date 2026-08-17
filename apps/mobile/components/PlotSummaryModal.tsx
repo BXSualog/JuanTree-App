@@ -1,17 +1,23 @@
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  type ComponentProps,
 } from "react-native";
+import type { ComponentProps } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shadows } from "../constants/shadows";
 import { colors, radii } from "../constants/theme";
+import { useAuth } from "../contexts/AuthContext";
+import { api, type ApiPlotReport } from "../lib/api";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -67,10 +73,61 @@ function DetailRow({ icon, label, value }: { icon: IoniconName; label: string; v
   );
 }
 
+function reportIcon(type: ApiPlotReport["type"]): IoniconName {
+  if (type === "SCAN") return "medkit-outline";
+  if (type === "INOCULATION") return "flask-outline";
+  return "clipboard-outline";
+}
+
 export function PlotSummaryModal({ plot, onClose }: PlotSummaryModalProps) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { accessToken } = useAuth();
+  const [reports, setReports] = useState<ApiPlotReport[]>([]);
+  const [loadingReports, setLoadingReports] = useState(false);
+  const [startingChat, setStartingChat] = useState(false);
+
+  useEffect(() => {
+    setReports([]);
+    if (!plot || !accessToken) return;
+
+    let active = true;
+    setLoadingReports(true);
+    api
+      .getPlotReports(accessToken, plot.id)
+      .then((data) => {
+        if (active) setReports(data.reports);
+      })
+      .catch(() => {
+        if (active) setReports([]);
+      })
+      .finally(() => {
+        if (active) setLoadingReports(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [plot?.id, accessToken]);
 
   if (!plot) return null;
+
+  async function messageSteward() {
+    if (!accessToken || !plot) return;
+    setStartingChat(true);
+    try {
+      const { conversationId } = await api.startConversation(accessToken, plot.id);
+      onClose();
+      router.push(`/(app)/investor/messages/${conversationId}`);
+    } catch (error) {
+      Alert.alert(
+        "Could not start chat",
+        error instanceof Error ? error.message : "No steward assigned to this plot.",
+      );
+    } finally {
+      setStartingChat(false);
+    }
+  }
 
   return (
     <Modal
@@ -116,13 +173,13 @@ export function PlotSummaryModal({ plot, onClose }: PlotSummaryModalProps) {
             />
             <StatCircle
               icon="eye-outline"
-              label="MONITOR"
+              label="DUE CARE"
               value={String(plot.monitoringCount)}
               color={colors.monitoring}
             />
             <StatCircle
               icon="warning-outline"
-              label="AT RISK"
+              label="INTENSIVE CARE"
               value={String(plot.atRiskCount)}
               color={colors.atRisk}
             />
@@ -143,6 +200,46 @@ export function PlotSummaryModal({ plot, onClose }: PlotSummaryModalProps) {
               label="Coverage"
               value={`${plot.hectares.toFixed(2)} hectares in your portfolio`}
             />
+          </View>
+
+          <Pressable
+            style={[styles.messageBtn, startingChat && { opacity: 0.7 }]}
+            onPress={messageSteward}
+            disabled={startingChat}
+          >
+            {startingChat ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <Ionicons name="chatbubble-outline" size={16} color="#fff" />
+                <Text style={styles.messageBtnText}>Message steward</Text>
+              </>
+            )}
+          </Pressable>
+
+          <View style={styles.detailsCard}>
+            <View style={styles.detailsHeader}>
+              <Ionicons name="document-text-outline" size={16} color={colors.primary} />
+              <Text style={styles.detailsTitle}>Recent reports</Text>
+            </View>
+            {loadingReports ? (
+              <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
+            ) : reports.length === 0 ? (
+              <Text style={styles.emptyReports}>No field reports yet for this plot.</Text>
+            ) : (
+              reports.slice(0, 12).map((report) => (
+                <View key={report.id} style={styles.reportRow}>
+                  <View style={styles.reportIcon}>
+                    <Ionicons name={reportIcon(report.type)} size={16} color={colors.primary} />
+                  </View>
+                  <View style={styles.reportText}>
+                    <Text style={styles.reportTitle}>{report.title}</Text>
+                    <Text style={styles.reportDetail}>{report.detail}</Text>
+                    <Text style={styles.reportTime}>{report.time}</Text>
+                  </View>
+                </View>
+              ))
+            )}
           </View>
         </ScrollView>
 
@@ -277,6 +374,42 @@ const styles = StyleSheet.create({
     color: colors.text,
     lineHeight: 19,
   },
+  messageBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.primary,
+    borderRadius: radii.input,
+    paddingVertical: 14,
+  },
+  messageBtnText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  emptyReports: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 18,
+  },
+  reportRow: {
+    flexDirection: "row",
+    gap: 10,
+    paddingTop: 4,
+  },
+  reportIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.mintSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  reportText: { flex: 1, gap: 2 },
+  reportTitle: { fontSize: 13, fontWeight: "700", color: colors.text },
+  reportDetail: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+  reportTime: { fontSize: 11, color: colors.primary, fontWeight: "600", marginTop: 2 },
   floatingBack: {
     position: "absolute",
     left: 0,

@@ -15,7 +15,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderTopPadding } from "../../lib/screenInsets";
 import type { ComponentProps } from "react";
-import type { TreeStatus } from "@juantreeph/shared";
 import { shadows } from "../../constants/shadows";
 import {
   findNativeSpecies,
@@ -82,7 +81,7 @@ const HEALTH_CONFIG: Record<
     orb: "rgba(251, 191, 36, 0.14)",
     gradient: ["#FFFCF5", "#FFF7E8", "#FEF3C7"],
     icon: "eye-outline",
-    label: "Monitoring",
+    label: "Due Care",
   },
   at_risk: {
     color: "#B45309",
@@ -93,7 +92,7 @@ const HEALTH_CONFIG: Record<
     orb: "rgba(248, 113, 113, 0.12)",
     gradient: ["#FFF9F9", "#FEF2F2", "#FEE2E2"],
     icon: "alert-circle-outline",
-    label: "At Risk",
+    label: "Intensive Care",
   },
 };
 
@@ -389,11 +388,6 @@ export default function ScanResultScreen() {
         scannedAt: new Date(referenceMs).toISOString(),
         treeId,
         treeTag,
-        resultJson: params.result ?? "",
-        speciesName: result.species.common,
-        healthStatus: result.health.status,
-        healthScore: result.health.score,
-        diseaseCount: result.diseases.length,
       });
 
       if (previous) {
@@ -463,7 +457,7 @@ export default function ScanResultScreen() {
         : "- No conditions detected";
     await Share.share({
       message: [
-        `JuanTreePH — Dr. Juan Analysis`,
+        `AquillarAi — Dr. Juan Analysis`,
         `${species.common} (${species.scientific})`,
         `Health: ${health.score}/100 — ${healthCfg.label}`,
         health.summary,
@@ -473,23 +467,13 @@ export default function ScanResultScreen() {
     });
   }
 
-  function scanStatusToTreeStatus(): TreeStatus {
-    if (health.status === "at_risk") return "AT_RISK";
-    if (health.status === "monitoring") return "MONITORING";
-    return "HEALTHY";
-  }
-
-  function handleSaveToTree() {
-    router.push({
-      pathname: "/(app)/measure-tree",
+  function handleScanAnother() {
+    router.replace({
+      pathname: "/(app)/tree-check",
       params: {
         treeId: typeof params.treeId === "string" ? params.treeId : undefined,
+        treeTag: typeof params.treeTag === "string" ? params.treeTag : undefined,
         plotId: typeof params.plotId === "string" ? params.plotId : undefined,
-        heightM: String(dimensions.heightM),
-        diameterCm: String(dimensions.dbhCm),
-        canopySizeM: String(dimensions.canopyWidthM),
-        healthScore: String(Math.max(1, Math.min(5, Math.round(health.score / 20)))),
-        status: scanStatusToTreeStatus(),
       },
     });
   }
@@ -730,7 +714,7 @@ export default function ScanResultScreen() {
             <RecommendationsSection
               recommendations={recommendations}
               diseases={diseases}
-              clinicalNote={clinicalNote}
+              clinicalNote={clinicalNote ?? undefined}
             />
           )}
         </View>
@@ -834,21 +818,22 @@ export default function ScanResultScreen() {
 
         <View style={styles.footer}>
           <Pressable
-            style={({ pressed }) => [styles.scanAgainBtn, pressed && styles.pressed]}
-            onPress={() => router.replace("/(app)/tree-check")}
+            style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
+            onPress={() => router.replace("/(app)/plant-doctor")}
             accessibilityRole="button"
-            accessibilityLabel="Check another tree"
+            accessibilityLabel="Back to Dr Juan"
           >
-            <Ionicons name="medkit-outline" size={18} color={colors.primary} />
-            <Text style={styles.scanAgainText}>Check another tree</Text>
+            <Ionicons name="chevron-back" size={18} color={colors.primary} />
+            <Text style={styles.backBtnText}>Back</Text>
           </Pressable>
           <Pressable
-            style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed]}
-            onPress={handleSaveToTree}
+            style={({ pressed }) => [styles.scanAgainBtn, pressed && styles.pressed]}
+            onPress={handleScanAnother}
             accessibilityRole="button"
+            accessibilityLabel="Scan another tree"
           >
-            <Ionicons name="save-outline" size={18} color={colors.surface} />
-            <Text style={styles.saveBtnText}>Save to tree</Text>
+            <Ionicons name="scan-outline" size={18} color={colors.surface} />
+            <Text style={styles.scanAgainText}>Scan another tree</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -1737,7 +1722,7 @@ const styles = StyleSheet.create({
     opacity: 0.92,
   },
   heroImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
@@ -1747,7 +1732,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   heroPhotoGradient: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   referenceBadge: {
     position: "absolute",
@@ -1865,7 +1850,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   heroDecor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   heroOrb: {
     position: "absolute",
@@ -1940,7 +1925,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   healthDecor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   healthOrb: {
     position: "absolute",
@@ -2486,7 +2471,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   conditionsDecor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   conditionsOrb: {
     position: "absolute",
@@ -2764,7 +2749,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     backgroundColor: colors.background,
   },
-  scanAgainBtn: {
+  backBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -2774,12 +2759,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.button,
     paddingVertical: 15,
   },
-  scanAgainText: {
+  backBtnText: {
     fontSize: 15,
     fontWeight: "700",
     color: colors.primary,
   },
-  saveBtn: {
+  scanAgainBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -2790,7 +2775,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     ...shadows.button,
   },
-  saveBtnText: {
+  scanAgainText: {
     fontSize: 15,
     fontWeight: "800",
     color: colors.surface,

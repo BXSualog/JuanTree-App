@@ -55,9 +55,9 @@ export function createApp() {
   app.get("/health", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: "ok", service: "juantreeph-api", database: "connected" });
+      res.json({ status: "ok", service: "aquillarai-api", database: "connected" });
     } catch {
-      res.status(503).json({ status: "degraded", service: "juantreeph-api", database: "disconnected" });
+      res.status(503).json({ status: "degraded", service: "aquillarai-api", database: "disconnected" });
     }
   });
 

@@ -3,8 +3,8 @@ import { colors, layout } from "../../constants/theme";
 
 const LEGEND_ITEMS = [
   { label: "Healthy", color: colors.healthy },
-  { label: "Monitoring", color: colors.monitoring },
-  { label: "At risk", color: colors.atRisk },
+  { label: "Due Care", color: colors.monitoring },
+  { label: "Intensive Care", color: colors.atRisk },
 ] as const;
 
 export function MapLegend() {

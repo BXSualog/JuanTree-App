@@ -4,8 +4,8 @@
 
     <div v-if="!loading" class="trees-stats">
       <div class="trees-stat"><span class="trees-stat__value trees-stat__value--ok">{{ healthTotals.healthy }}</span><span class="trees-stat__label">Healthy</span></div>
-      <div class="trees-stat"><span class="trees-stat__value trees-stat__value--watch">{{ healthTotals.monitoring }}</span><span class="trees-stat__label">Watch</span></div>
-      <div class="trees-stat"><span class="trees-stat__value trees-stat__value--risk">{{ healthTotals.atRisk }}</span><span class="trees-stat__label">At risk</span></div>
+      <div class="trees-stat"><span class="trees-stat__value trees-stat__value--watch">{{ healthTotals.monitoring }}</span><span class="trees-stat__label">Due Care</span></div>
+      <div class="trees-stat"><span class="trees-stat__value trees-stat__value--risk">{{ healthTotals.atRisk }}</span><span class="trees-stat__label">Intensive Care</span></div>
       <div class="trees-stat"><span class="trees-stat__value">{{ pagination.total }}</span><span class="trees-stat__label">Trees</span></div>
     </div>
 
@@ -49,7 +49,7 @@
                 <span class="trees-table__species">{{ tree.species }}</span>
               </td>
               <td>{{ tree.plot }}</td>
-              <td><StatusBadge :label="tree.status" :tone="treeStatusTone(tree.status)" /></td>
+              <td><StatusBadge :label="getTreeStatusLabel(tree.status)" :tone="treeStatusTone(tree.status)" /></td>
               <td class="trees-table__muted">{{ formatOwners(tree.owners) }}</td>
               <td class="trees-table__muted">
                 {{ tree.updatedBy ?? "—" }}
@@ -81,6 +81,7 @@ import PageHeader from "@/components/PageHeader.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { api, type AdminPlot, type AdminTree, type PaginationMeta, type PlotParty } from "@/lib/api";
 import { getAdminToken } from "@/lib/auth";
+import { getTreeStatusLabel } from "@/lib/labels";
 
 const PAGE_SIZE = 10;
 const trees = ref<AdminTree[]>([]);
@@ -95,8 +96,8 @@ const error = ref("");
 const statusFilters = [
   { value: "", label: "All" },
   { value: "HEALTHY", label: "Healthy" },
-  { value: "MONITORING", label: "Watch" },
-  { value: "AT_RISK", label: "Risk" },
+  { value: "MONITORING", label: "Due Care" },
+  { value: "AT_RISK", label: "Intensive Care" },
   { value: "DEAD", label: "Dead" },
 ];
 
@@ -191,24 +192,22 @@ onMounted(async () => {
 .trees-stat__label { font-size: 0.7rem; font-weight: 600; color: var(--jt-sage-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .trees-toolbar {
   margin-top: 1rem;
-  padding: 0.875rem 1.25rem;
+  padding: 0.875rem var(--jt-table-pad-x);
   display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
 }
 .trees-toolbar__plot { flex: 1; min-width: 10rem; max-width: 14rem; }
 .trees-toolbar__filters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.trees-table-card { margin-top: 1rem; padding: 0 0 1rem; }
-.trees-loading, .trees-empty { padding: 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
+.trees-table-card { margin-top: 1rem; padding: 0; overflow: hidden; }
+.trees-loading, .trees-empty { padding: var(--jt-table-pad-y) var(--jt-table-pad-x) 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
 .trees-table-wrap { overflow-x: auto; }
-.trees-table { width: 100%; font-size: 0.8125rem; }
-.trees-table th { padding: 0.6rem 1.25rem; background: var(--jt-surface); }
-.trees-table td { padding: 0.7rem 1.25rem; border-bottom: 1px solid #f0f4f2; vertical-align: middle; }
 .trees-table__tag { font-size: 0.75rem; font-weight: 700; color: var(--jt-green); background: var(--jt-surface); padding: 0.15rem 0.4rem; border-radius: 0.35rem; }
 .trees-table__species { display: block; margin-top: 0.2rem; font-size: 0.72rem; color: var(--jt-sage-muted); }
 .trees-table__muted { color: var(--jt-sage); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trees-table__date { color: var(--jt-sage-muted); }
 .trees-pagination {
   display: flex; align-items: center; justify-content: center; gap: 0.75rem;
-  padding: 0.75rem 1.25rem 0;
+  padding: 0.75rem var(--jt-table-pad-x);
+  border-top: 1px solid var(--jt-border);
 }
 .trees-pagination__btn {
   display: inline-flex; align-items: center; gap: 0.25rem;
@@ -217,5 +216,5 @@ onMounted(async () => {
 }
 .trees-pagination__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .trees-pagination__info { font-size: 0.72rem; color: var(--jt-sage-muted); }
-.trees-error { padding: 0 1.25rem; font-size: 0.8rem; color: #dc2626; }
+.trees-error { padding: 0 var(--jt-table-pad-x) 1rem; font-size: 0.8rem; color: #dc2626; }
 </style>

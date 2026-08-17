@@ -21,6 +21,7 @@ interface MapExplorerProps {
   initialTreeId?: string;
   viewerRole?: MapViewerRole;
   plotConversationIds?: Record<string, string>;
+  onStartConversation?: (plotId: string) => void;
 }
 
 export function MapExplorer({
@@ -33,6 +34,7 @@ export function MapExplorer({
   initialTreeId,
   viewerRole = "investor",
   plotConversationIds = {},
+  onStartConversation,
 }: MapExplorerProps) {
   const [viewMode, setViewMode] = useState<MapViewMode>(initialViewMode);
   const [statusFilter, setStatusFilter] = useState<MapStatusFilterValue>(initialStatusFilter);
@@ -117,6 +119,7 @@ export function MapExplorer({
         onClose={() => setSelection(null)}
         viewerRole={viewerRole}
         plotConversationIds={plotConversationIds}
+        onStartConversation={onStartConversation}
       />
     </View>
   );

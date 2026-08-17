@@ -13,7 +13,9 @@ import {
 } from "react-native";
 import { openTreeScan } from "../../lib/plantDoctorRoutes";
 import { Ionicons } from "@expo/vector-icons";
-import type { TreeStatus } from "@juantreeph/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import type { TreeStatus } from "@aquillarai/shared";
+import { getTreeStatusLabel } from "@aquillarai/shared";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { colors, layout, radii } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
@@ -111,7 +113,7 @@ export default function MeasureTreeScreen() {
         notes: notes.trim() || undefined,
         lat: coords?.lat,
         lng: coords?.lng,
-        accuracyM: coords?.accuracyMeters,
+        accuracyM: coords?.accuracyMeters ?? undefined,
       });
       Alert.alert("Saved", `${tagDisplay} measurements updated.`, [
         { text: "Done", onPress: () => router.back() },
@@ -215,7 +217,7 @@ export default function MeasureTreeScreen() {
               onPress={() => setStatus(s)}
             >
               <Text style={[styles.statusChipText, status === s && styles.chipTextActive]}>
-                {s.replace("_", " ")}
+                {getTreeStatusLabel(s)}
               </Text>
             </Pressable>
           ))}

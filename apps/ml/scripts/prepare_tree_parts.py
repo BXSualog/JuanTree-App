@@ -16,8 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import MANIFESTS_ROOT, PROCESSED_ROOT, RAW_ROOT, TREE_PART_CLASSES  # noqa: E402
-from jtp_ml.dataset import write_manifest  # noqa: E402
+from aquillarai_ml.config import MANIFESTS_ROOT, PROCESSED_ROOT, RAW_ROOT, TREE_PART_CLASSES  # noqa: E402
+from aquillarai_ml.dataset import write_manifest  # noqa: E402
 
 SPLITS = ("train", "val", "test")
 SPLIT_RATIO = (0.7, 0.15, 0.15)

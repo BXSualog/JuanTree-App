@@ -189,6 +189,6 @@ export const HEALTH_CHIP: Record<
   { label: string; color: string; bg: string }
 > = {
   healthy: { label: "Healthy", color: colors.healthy, bg: "#E6F7EF" },
-  monitoring: { label: "Monitor", color: colors.monitoring, bg: "#FEF9E7" },
-  at_risk: { label: "At Risk", color: colors.atRisk, bg: "#FDECEA" },
+  monitoring: { label: "Due Care", color: colors.monitoring, bg: "#FEF9E7" },
+  at_risk: { label: "Intensive Care", color: colors.atRisk, bg: "#FDECEA" },
 };

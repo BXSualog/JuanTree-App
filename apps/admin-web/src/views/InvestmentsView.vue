@@ -1,17 +1,17 @@
 <template>
   <div class="admin-page investments-page">
-    <PageHeader title="Investments" subtitle="Link investors to plots" :icon="Coins" icon-tone="amber" />
+    <PageHeader title="Investments" subtitle="Link co-planters to plots" :icon="Coins" icon-tone="amber" />
 
     <div v-if="!loading" class="investments-stats">
       <div class="investments-stat"><span class="investments-stat__value">{{ investments.length }}</span><span class="investments-stat__label">Records</span></div>
       <div class="investments-stat"><span class="investments-stat__value">{{ totalHectares.toFixed(1) }}</span><span class="investments-stat__label">Ha</span></div>
-      <div class="investments-stat"><span class="investments-stat__value">{{ uniqueInvestors }}</span><span class="investments-stat__label">Investors</span></div>
+      <div class="investments-stat"><span class="investments-stat__value">{{ uniqueInvestors }}</span><span class="investments-stat__label">Co-Planters</span></div>
     </div>
 
     <section class="admin-card investments-form-card">
       <form class="investments-form" @submit.prevent="handleCreate">
         <div class="investments-form__field">
-          <label class="admin-label" for="inv-investor">Investor</label>
+          <label class="admin-label" for="inv-investor">Co-Planter</label>
           <select id="inv-investor" v-model="investorId" required class="admin-field">
             <option value="" disabled>Select</option>
             <option v-for="inv in investors" :key="inv.id" :value="inv.id">{{ inv.fullName }}</option>
@@ -55,7 +55,7 @@
         <table class="admin-table investments-table">
           <thead>
             <tr>
-              <th>Investor</th>
+              <th>Co-Planter</th>
               <th>Plot</th>
               <th>Ownership</th>
               <th>Amount</th>
@@ -159,33 +159,37 @@ onMounted(async () => {
 .investments-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 .investments-stat {
   display: flex; align-items: baseline; gap: 0.4rem;
-  padding: 0.45rem 0.85rem; border-radius: 999px;
+  padding: 0.5rem 1rem; border-radius: 999px;
   background: white; border: 1px solid var(--jt-border); box-shadow: var(--jt-shadow);
+  transition: var(--transition-smooth);
+}
+.investments-stat:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.05);
+  border-color: var(--jt-border-strong);
 }
 .investments-stat__value { font-size: 0.9rem; font-weight: 700; color: var(--jt-green-dark); }
 .investments-stat__label { font-size: 0.7rem; font-weight: 600; color: var(--jt-sage-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.investments-form-card { margin-top: 1rem; padding: 1.125rem 1.25rem; }
-.investments-form { display: grid; gap: 0.75rem; align-items: end; }
+.investments-form-card { margin-top: 1rem; padding: 1.25rem; }
+.investments-form { display: grid; gap: 0.85rem; align-items: end; }
 @media (min-width: 900px) {
   .investments-form { grid-template-columns: 1.2fr 1.2fr 5rem 5.5rem auto; }
 }
-.investments-form__submit { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.investments-form__submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; height: 2.75rem; }
 .investments-optional { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--jt-sage-muted); font-size: 0.6rem; }
 .investments-error { margin: 0.75rem 0 0; font-size: 0.8rem; color: #dc2626; }
-.investments-history { margin-top: 1rem; padding: 1.125rem 0 0; }
+.investments-history { margin-top: 1rem; padding: 0; overflow: hidden; }
 .investments-history__head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 1.25rem 0.875rem; border-bottom: 1px solid var(--jt-border);
+  padding: 0.85rem var(--jt-table-pad-x); border-bottom: 1px solid var(--jt-border);
+  background: var(--jt-surface);
 }
 .investments-history__head h2 { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--jt-green-dark); }
 .investments-history__count { font-size: 0.72rem; font-weight: 600; color: var(--jt-sage-muted); }
-.investments-loading { padding: 1.5rem 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
-.investments-empty { margin: 1rem 1.25rem 1.25rem; padding: 1.5rem 1rem; }
+.investments-loading { padding: 2rem var(--jt-table-pad-x); font-size: 0.85rem; color: var(--jt-sage); }
+.investments-empty { margin: 1.25rem; padding: 2.5rem 1.5rem; }
 .investments-table-wrap { overflow-x: auto; }
-.investments-table { width: 100%; font-size: 0.8125rem; }
-.investments-table th { padding: 0.6rem 1.25rem; background: var(--jt-surface); }
-.investments-table td { padding: 0.7rem 1.25rem; border-bottom: 1px solid #f0f4f2; vertical-align: middle; }
 .investments-table__name { font-weight: 600; color: var(--jt-green-dark); }
-.investments-table__pct { color: var(--jt-sage-muted); font-size: 0.75rem; }
+.investments-table__pct { color: var(--jt-sage-muted); font-size: 0.75rem; font-weight: 600; }
 .investments-table__muted { color: var(--jt-sage); white-space: nowrap; }
 </style>

@@ -26,6 +26,7 @@ interface MapBottomSheetProps {
   onClose: () => void;
   viewerRole?: MapViewerRole;
   plotConversationIds?: Record<string, string>;
+  onStartConversation?: (plotId: string) => void;
 }
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
@@ -37,9 +38,9 @@ function getStatusLabel(status: TreeHealthStatus): string {
     case "HEALTHY":
       return "Healthy";
     case "MONITORING":
-      return "Monitoring Required";
+      return "Due Care";
     case "AT_RISK":
-      return "At Risk";
+      return "Intensive Care";
     case "DEAD":
       return "No Longer Active";
   }
@@ -56,6 +57,7 @@ export function MapBottomSheet({
   onClose,
   viewerRole = "investor",
   plotConversationIds = {},
+  onStartConversation,
 }: MapBottomSheetProps) {
   const [expanded, setExpanded] = useState(false);
   const heightAnim = useRef(new Animated.Value(COLLAPSED_HEIGHT)).current;
@@ -176,6 +178,15 @@ export function MapBottomSheet({
     }
   }
 
+  function messageSteward() {
+    onClose();
+    if (conversationId) {
+      router.push(`/(app)/investor/messages/${conversationId}`);
+      return;
+    }
+    onStartConversation?.(plotId);
+  }
+
   return (
     <Animated.View style={[styles.sheet, { height: heightAnim }]}>
       {/* Drag handle */}
@@ -261,11 +272,11 @@ export function MapBottomSheet({
                     : "This tree is in excellent condition. Regular monitoring is still recommended to track growth progress.")}
                 {selection.tree.status === "MONITORING" &&
                   (isSteward
-                    ? "Hydration levels may be below optimal. Schedule a field visit and notify the plot investor if conditions persist."
+                    ? "Hydration levels may be below optimal. Schedule a field visit and notify the plot co-planter if conditions persist."
                     : "Hydration levels have dropped below optimal range. A steward visit has been scheduled to assess soil conditions.")}
                 {selection.tree.status === "AT_RISK" &&
                   (isSteward
-                    ? "This tree shows signs of stress. Log a visit, update health status, and message the investor with your assessment."
+                    ? "This tree shows signs of stress. Log a visit, update health status, and message the co-planter with your assessment."
                     : "This tree shows signs of stress and requires immediate attention. Contact your assigned steward.")}
                 {selection.tree.status === "DEAD" &&
                   "This tree has been marked inactive. Replacement planting may be scheduled by the admin."}
@@ -297,11 +308,19 @@ export function MapBottomSheet({
                 <SheetAction label="Message" icon="chatbubble-outline" onPress={messageInvestor} />
               ) : null}
             </View>
-          ) : selection.type === "tree" ? (
+          ) : (
             <View style={styles.actionRow}>
-              <SheetAction label="Dr Juan scan" icon="medkit-outline" onPress={scanTree} primary />
+              {selection.type === "tree" ? (
+                <SheetAction label="Dr Juan scan" icon="medkit-outline" onPress={scanTree} primary />
+              ) : null}
+              <SheetAction
+                label="Message"
+                icon="chatbubble-outline"
+                onPress={messageSteward}
+                primary={selection.type !== "tree"}
+              />
             </View>
-          ) : null}
+          )}
         </ScrollView>
       ) : (
         /* Area / Plot view */
@@ -332,13 +351,13 @@ export function MapBottomSheet({
             />
             <StatCircle
               icon="eye-outline"
-              label="MONITOR"
+              label="DUE CARE"
               value={String(selection.area.monitoringCount)}
               color={colors.monitoring}
             />
             <StatCircle
               icon="warning-outline"
-              label="AT RISK"
+              label="INTENSIVE CARE"
               value={String(selection.area.atRiskCount)}
               color={colors.atRisk}
             />
@@ -379,7 +398,11 @@ export function MapBottomSheet({
                 <SheetAction label="Message" icon="chatbubble-outline" onPress={messageInvestor} />
               ) : null}
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.actionRow}>
+              <SheetAction label="Message steward" icon="chatbubble-outline" onPress={messageSteward} primary />
+            </View>
+          )}
         </ScrollView>
       )}
     </Animated.View>

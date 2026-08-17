@@ -5,10 +5,11 @@ import {
   createStewardTreeSchema,
   updateStewardTreeSchema,
   visitPhotoSchema,
-} from "@juantreeph/shared";
+} from "@aquillarai/shared";
 import { Router } from "express";
 import type { TreeStatus } from "@prisma/client";
 import { applyTreeMetricsUpdate, createFieldVisitForSteward } from "../lib/fieldVisits";
+import { isInsidePlotBoundary } from "../lib/geo";
 import { getPlotInvestorsMap } from "../lib/plotMeta";
 import { prisma } from "../lib/prisma";
 import { createNotification } from "../lib/notifications";
@@ -18,6 +19,29 @@ import { saveInoculationPhotos, saveVisitPhoto, saveVisitPhotos } from "../lib/v
 import { requireAuth, requireRole, type AuthedRequest } from "../middleware/auth";
 
 export const stewardRouter = Router();
+
+async function assertFieldVisitGps(input: {
+  plotId: string;
+  lat: number;
+  lng: number;
+  accuracyM?: number;
+}): Promise<string | null> {
+  if (input.accuracyM != null && input.accuracyM > 50) {
+    return "GPS accuracy must be 50 m or better before logging a field visit.";
+  }
+
+  const plot = await prisma.treePlot.findUnique({
+    where: { id: input.plotId },
+    select: { boundaryGeojson: true },
+  });
+  if (!plot) return "Plot not found.";
+
+  if (!isInsidePlotBoundary({ lat: input.lat, lng: input.lng }, plot.boundaryGeojson)) {
+    return "GPS location is outside the plot boundary. Move inside the plot and try again.";
+  }
+
+  return null;
+}
 
 const MEASUREMENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -46,7 +70,7 @@ function buildFieldTasks(treesNeedingMeasurement: number, atRiskCount: number): 
     tasks.push({
       id: "at-risk",
       type: "AT_RISK",
-      label: "At-risk trees need review",
+      label: "Intensive-care trees need review",
       count: atRiskCount,
       urgent: true,
     });
@@ -507,15 +531,14 @@ stewardRouter.post("/field-visits", requireAuth, requireRole("STEWARD"), async (
     return res.status(400).json({ error: parsed.error.flatten().fieldErrors });
   }
 
-  if (parsed.data.accuracyM != null && parsed.data.accuracyM > 50) {
-    return res.status(400).json({
-      error: "GPS accuracy must be 50 m or better before logging a field visit.",
-    });
-  }
-
   const assignedPlotIds = await getAssignedPlotIds(req.user!.id);
   if (!assignedPlotIds.includes(parsed.data.plotId)) {
     return res.status(403).json({ error: "You are not assigned to this plot." });
+  }
+
+  const gpsError = await assertFieldVisitGps(parsed.data);
+  if (gpsError) {
+    return res.status(400).json({ error: gpsError });
   }
 
   if (parsed.data.treeId) {
@@ -568,6 +591,11 @@ stewardRouter.post(
     for (const visitInput of parsed.data.visits) {
       try {
         if (!assignedPlotIds.includes(visitInput.plotId)) {
+          failed += 1;
+          continue;
+        }
+        const gpsError = await assertFieldVisitGps(visitInput);
+        if (gpsError) {
           failed += 1;
           continue;
         }

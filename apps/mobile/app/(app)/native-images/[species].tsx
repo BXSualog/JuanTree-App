@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ComponentProps, type ReactNode } from "react";
 import {
   Image,
   Linking,
@@ -12,6 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HubScreenHeader } from "../../../components/HubScreenHeader";
 import { shadows } from "../../../constants/shadows";
 import {
   getSpeciesById,
@@ -44,13 +45,24 @@ export default function NativeSpeciesDetailScreen() {
 
   if (!species) {
     return (
-      <View style={[styles.root, styles.center, { paddingTop: insets.top }]}>
+      <View style={[styles.root, styles.center]}>
+        <LinearGradient
+          colors={["#F7FCF8", colors.background, "#ECF7F0"]}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={styles.emptyIconWrap}>
+          <Ionicons name="leaf-outline" size={32} color={colors.primary} />
+        </View>
         <Text style={styles.emptyTitle}>Species not found</Text>
+        <Text style={styles.emptyText}>
+          This reference entry may have moved or is not yet in the atlas.
+        </Text>
         <Pressable
-          style={({ pressed }) => [styles.backLink, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.emptyBtn, pressed && styles.pressed]}
           onPress={() => router.back()}
         >
-          <Text style={styles.backLinkText}>Go back</Text>
+          <Ionicons name="chevron-back" size={16} color={colors.surface} />
+          <Text style={styles.emptyBtnText}>Go back</Text>
         </Pressable>
       </View>
     );
@@ -63,43 +75,25 @@ export default function NativeSpeciesDetailScreen() {
   })).filter((g) => g.photos.length > 0);
 
   const heroTheme = getSpeciesCardTheme(species.id);
+  const totalPhotos = species.photos.length;
 
   return (
     <View style={styles.root}>
-      <View
-        style={[
-          styles.headerNav,
-          { paddingTop: insets.top + layout.headerPaddingTop },
-        ]}
-      >
-        <View style={styles.headerRow}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="chevron-back" size={22} color={colors.surface} />
-          </Pressable>
-          <View style={styles.headerCenter}>
-            <View style={styles.headerTitleRow}>
-              <Ionicons name="leaf" size={18} color={colors.sage} />
-              <Text style={styles.headerTitle} numberOfLines={1}>
-                {species.common}
-              </Text>
-            </View>
-            {species.commonAliases?.[0] ? (
-              <Text style={styles.headerSub}>also {species.commonAliases[0]}</Text>
-            ) : null}
-            <Text style={styles.headerScientific} numberOfLines={1}>
-              {species.scientificName}
-              {species.scientificAuthor ? ` ${species.scientificAuthor}` : ""}
-            </Text>
-          </View>
-          <View style={styles.headerBtnSpacer} />
-        </View>
-      </View>
+      <LinearGradient
+        colors={["#F7FCF8", colors.background, "#ECF7F0"]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <HubScreenHeader
+        icon="leaf"
+        title={species.common}
+        subtitle={
+          species.commonAliases?.[0]
+            ? `also ${species.commonAliases[0]}`
+            : species.scientificName
+        }
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -116,32 +110,98 @@ export default function NativeSpeciesDetailScreen() {
             resizeMode="cover"
           />
           <LinearGradient
-            colors={["transparent", "rgba(45, 106, 79, 0.42)"]}
+            colors={["transparent", "rgba(27, 67, 50, 0.62)"]}
             style={styles.heroImageGradient}
           />
           <View style={styles.heroOverlay}>
-            {species.isFragranceSpecies ? (
+            <Text style={styles.heroTitle}>{species.common}</Text>
+            <Text style={styles.heroScientific}>
+              {species.scientificName}
+              {species.scientificAuthor ? ` ${species.scientificAuthor}` : ""}
+            </Text>
+            <View style={styles.heroBadges}>
+              {species.isFragranceSpecies ? (
+                <LinearGradient
+                  colors={["#FFFBF5", "#FEF3C7"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[styles.fragranceBadge, { borderColor: PAGE_CHROME.fragrance }]}
+                >
+                  <Ionicons name="sparkles" size={11} color="#B45309" />
+                  <Text style={styles.fragranceText}>Fragrance species</Text>
+                </LinearGradient>
+              ) : null}
               <LinearGradient
-                colors={["#FFFBF5", "#FEF3C7"]}
+                colors={[...heroTheme.photoPill]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={[styles.fragranceBadge, { borderColor: PAGE_CHROME.fragrance }]}
+                style={[styles.familyBadge, { borderColor: heroTheme.softBorder }]}
               >
-                <Ionicons name="sparkles" size={11} color="#B45309" />
-                <Text style={styles.fragranceText}>Fragrance species</Text>
+                <Ionicons name="git-network-outline" size={11} color={heroTheme.accent} />
+                <Text style={[styles.familyText, { color: heroTheme.accent }]}>
+                  {species.family}
+                </Text>
               </LinearGradient>
-            ) : null}
-            <LinearGradient
-              colors={[...heroTheme.photoPill]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.familyBadge, { borderColor: heroTheme.softBorder }]}
-            >
-              <Ionicons name="git-network-outline" size={11} color={colors.primary} />
-              <Text style={styles.familyText}>{species.family}</Text>
-            </LinearGradient>
+            </View>
           </View>
         </View>
+
+        <View style={styles.quickStatsRow}>
+          <QuickStat
+            icon="images-outline"
+            label="Photos"
+            value={String(totalPhotos)}
+            colors={["#F3FAF6", "#E4F3EA"]}
+            accent={heroTheme.accent}
+            border={heroTheme.softBorder}
+          />
+          <QuickStat
+            icon="layers-outline"
+            label="Categories"
+            value={String(grouped.length)}
+            colors={["#F4FAFF", "#E0F2FE"]}
+            accent="#0284C7"
+            border="rgba(186, 230, 253, 0.5)"
+          />
+          <QuickStat
+            icon="pricetag-outline"
+            label="Tags"
+            value={String(species.summaryTags.length)}
+            colors={["#FFFCF5", "#FEF3C7"]}
+            accent="#B45309"
+            border="rgba(253, 230, 138, 0.48)"
+          />
+        </View>
+
+        <Pressable
+          style={({ pressed }) => [pressed && styles.pressed]}
+          onPress={() =>
+            router.push({
+              pathname: "/(app)/native-images/compare",
+              params: { speciesId: species.id },
+            })
+          }
+          accessibilityRole="button"
+          accessibilityLabel={`Compare your photo with ${species.common}`}
+        >
+          <LinearGradient
+            colors={["#F5F3FF", "#EDE9FE"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.compareLink, { borderColor: "rgba(216, 180, 254, 0.5)" }]}
+          >
+            <View style={styles.compareLinkIconWrap}>
+              <Ionicons name="swap-horizontal-outline" size={16} color="#7C3AED" />
+            </View>
+            <View style={styles.compareLinkBody}>
+              <Text style={styles.compareLinkTitle}>Side-by-side compare</Text>
+              <Text style={styles.compareLinkSub}>
+                Match your field photo against this reference
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color="#7C3AED" />
+          </LinearGradient>
+        </Pressable>
 
         <Pressable
           style={({ pressed }) => [styles.wikiLink, pressed && styles.pressed]}
@@ -205,6 +265,35 @@ export default function NativeSpeciesDetailScreen() {
         ))}
       </ScrollView>
     </View>
+  );
+}
+
+function QuickStat({
+  icon,
+  label,
+  value,
+  colors: gradientColors,
+  accent,
+  border,
+}: {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  value: string;
+  colors: readonly [string, string];
+  accent: string;
+  border: string;
+}) {
+  return (
+    <LinearGradient
+      colors={[...gradientColors]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.quickStat, { borderColor: border }]}
+    >
+      <Ionicons name={icon} size={14} color={accent} />
+      <Text style={[styles.quickStatValue, { color: accent }]}>{value}</Text>
+      <Text style={styles.quickStatLabel}>{label}</Text>
+    </LinearGradient>
   );
 }
 
@@ -315,92 +404,112 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-  },
-  headerNav: {
-    backgroundColor: colors.primaryDark,
-    paddingHorizontal: layout.screenPaddingX,
-    paddingBottom: 14,
-    borderBottomLeftRadius: radii.input,
-    borderBottomRightRadius: radii.input,
-    ...shadows.badge,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-  },
-  headerTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    maxWidth: "100%",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: colors.surface,
-    letterSpacing: 0.1,
-    flexShrink: 1,
-  },
-  headerSub: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "rgba(255,255,255,0.72)",
-    textAlign: "center",
-  },
-  headerScientific: {
-    fontSize: 11,
-    fontWeight: "600",
-    fontStyle: "italic",
-    color: "rgba(255,255,255,0.62)",
-    textAlign: "center",
-  },
-  headerBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.14)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  headerBtnSpacer: {
-    width: 36,
-    height: 36,
+    gap: 10,
   },
   scroll: { flex: 1 },
   content: {
     paddingHorizontal: layout.screenPaddingX,
     paddingTop: 14,
+    gap: layout.cardGap,
   },
   heroWrap: {
-    height: 180,
+    height: 220,
     borderRadius: radii.card,
     overflow: "hidden",
-    marginBottom: layout.cardGap,
     borderWidth: 1,
     position: "relative",
+    ...shadows.card,
   },
   heroImage: {
     width: "100%",
     height: "100%",
   },
   heroImageGradient: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   heroOverlay: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    padding: 14,
+    padding: 16,
+    gap: 6,
+  },
+  heroTitle: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: colors.surface,
+    letterSpacing: -0.4,
+    textShadowColor: "rgba(27, 67, 50, 0.35)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
+  heroScientific: {
+    fontSize: 12,
+    fontStyle: "italic",
+    fontWeight: "600",
+    color: "rgba(255,255,255,0.88)",
+  },
+  heroBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
+    marginTop: 4,
+  },
+  quickStatsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  quickStat: {
+    flex: 1,
+    alignItems: "center",
+    gap: 3,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    ...shadows.badge,
+  },
+  quickStatValue: {
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  quickStatLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  compareLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: radii.input,
+    padding: 14,
+    borderWidth: 1,
+    ...shadows.badge,
+  },
+  compareLinkIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.72)",
+    borderWidth: 1,
+    borderColor: "rgba(216, 180, 254, 0.42)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  compareLinkBody: {
+    flex: 1,
+    gap: 2,
+  },
+  compareLinkTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#6D28D9",
+  },
+  compareLinkSub: {
+    fontSize: 11,
+    color: colors.textMuted,
   },
   fragranceBadge: {
     flexDirection: "row",
@@ -429,13 +538,11 @@ const styles = StyleSheet.create({
   },
   familyText: {
     fontSize: 11,
-    color: colors.primaryDark,
     fontWeight: "600",
     fontStyle: "italic",
   },
   wikiLink: {
     alignSelf: "stretch",
-    marginBottom: layout.cardGap,
   },
   wikiLinkInner: {
     flexDirection: "row",
@@ -467,8 +574,8 @@ const styles = StyleSheet.create({
     gap: 12,
     borderRadius: radii.input,
     padding: 14,
-    marginBottom: layout.cardGap,
     borderWidth: 1,
+    ...shadows.badge,
   },
   cropLinkIconWrap: {
     width: 36,
@@ -493,15 +600,15 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   section: {
-    marginBottom: layout.cardGap,
     borderRadius: radii.card,
     padding: 14,
     borderWidth: 1,
     overflow: "hidden",
     gap: 12,
+    ...shadows.card,
   },
   sectionDecor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   sectionOrb: {
     position: "absolute",
@@ -544,10 +651,11 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   photoPanel: {
-    backgroundColor: "rgba(255,255,255,0.62)",
+    backgroundColor: "rgba(255,255,255,0.72)",
     borderRadius: radii.card,
     overflow: "hidden",
     borderWidth: 1,
+    ...shadows.badge,
   },
   photoImageWrap: {
     borderBottomWidth: 1,
@@ -603,19 +711,43 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
   },
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 22,
+    backgroundColor: colors.mintSoft,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   emptyTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "800",
     color: colors.text,
-    marginBottom: 12,
   },
-  backLink: {
-    padding: 10,
+  emptyText: {
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: "center",
+    lineHeight: 18,
+    maxWidth: 280,
   },
-  backLinkText: {
+  emptyBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: radii.button,
+    backgroundColor: colors.primary,
+    ...shadows.button,
+  },
+  emptyBtnText: {
     fontSize: 14,
-    fontWeight: "600",
-    color: colors.primaryLight,
+    fontWeight: "700",
+    color: colors.surface,
   },
   pressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
 });

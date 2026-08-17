@@ -83,7 +83,7 @@ export default function InvestorHomeScreen() {
   const [activeCard, setActiveCard] = useState(0);
   const CARD_W = Dimensions.get("window").width - layout.screenPaddingX * 2;
 
-  const firstName = user?.fullName?.split(" ")[0] ?? "Investor";
+  const firstName = user?.fullName?.split(" ")[0] ?? "Co-Planter";
   const climateIcon = useMemo(() => getClimateIcon(weather), [weather]);
 
   // Derive health counts directly from mapTrees — same source the map uses —
@@ -130,7 +130,7 @@ export default function InvestorHomeScreen() {
             : liveStats.atRiskCount > 0
               ? `${liveStats.atRiskCount} ${liveStats.atRiskCount === 1 ? "tree needs" : "trees need"} your attention today.`
               : liveStats.monitoringCount > 0
-                ? `${liveStats.monitoringCount} ${liveStats.monitoringCount === 1 ? "tree is" : "trees are"} being monitored.`
+                ? `${liveStats.monitoringCount} ${liveStats.monitoringCount === 1 ? "tree needs" : "trees need"} due care.`
                 : "Your tree portfolio is thriving today."}
       </Text>
 
@@ -187,12 +187,12 @@ export default function InvestorHomeScreen() {
           </Text>
           <Pressable
             style={({ pressed }) => [styles.onboardBtn, pressed && styles.quickActionPressed]}
-            onPress={() => router.push("/(app)/investor/map")}
+            onPress={() => router.push("/(app)/investor/invest")}
             accessibilityRole="button"
-            accessibilityLabel="Explore available plots"
+            accessibilityLabel="Browse available plots to invest"
           >
-            <Ionicons name="map-outline" size={16} color="#fff" />
-            <Text style={styles.onboardBtnText}>Explore plots</Text>
+            <Ionicons name="leaf-outline" size={16} color="#fff" />
+            <Text style={styles.onboardBtnText}>Browse & invest</Text>
           </Pressable>
         </View>
       ) : null}
@@ -294,8 +294,8 @@ export default function InvestorHomeScreen() {
                   <View style={styles.forestDivider} />
                   <View style={styles.healthCounts}>
                     <HealthCountRow color={colors.healthy}    count={liveStats.healthyCount}    label="Healthy"    pct={pct} />
-                    <HealthCountRow color={colors.monitoring} count={liveStats.monitoringCount} label="Monitoring" pct={monPct} />
-                    <HealthCountRow color={colors.atRisk}     count={liveStats.atRiskCount}     label="At Risk"    pct={riskPct} />
+                    <HealthCountRow color={colors.monitoring} count={liveStats.monitoringCount} label="Due Care" pct={monPct} />
+                    <HealthCountRow color={colors.atRisk}     count={liveStats.atRiskCount}     label="Intensive Care" pct={riskPct} />
                   </View>
                 </View>
 
@@ -392,7 +392,7 @@ export default function InvestorHomeScreen() {
           tint="#FBF0CE"
           icon="eye-outline"
           color={colors.monitoring}
-          label="Monitoring"
+          label="Due Care"
           value={liveStats.monitoringCount}
           onPress={() => router.push("/(app)/investor/trees")}
         />
@@ -400,7 +400,7 @@ export default function InvestorHomeScreen() {
           tint="#FDECEC"
           icon="alert-circle-outline"
           color={colors.atRisk}
-          label="At Risk"
+          label="Intensive Care"
           value={liveStats.atRiskCount}
           onPress={() => router.push("/(app)/investor/trees")}
         />

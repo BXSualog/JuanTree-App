@@ -1,6 +1,6 @@
-# JuanTreePH Admin (Vue)
+# AquillarAi Admin (Vue)
 
-Vue 3 + Vite admin dashboard for JuanTreePH.
+Vue 3 + Vite admin dashboard for AquillarAi.
 
 ## Setup
 
@@ -27,9 +27,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment
 
-- `VITE_API_URL` — JuanTreePH API base URL (default: `http://localhost:3001`)
+- `VITE_API_URL` — AquillarAi API base URL (default: `http://localhost:3001`)
 
 ## Demo login
 
-- Email: `admin@juantreeph.ph`
+- Email: `admin@aquillarai.ph`
 - Password: `Demo1234!`

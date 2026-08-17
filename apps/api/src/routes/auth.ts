@@ -6,9 +6,10 @@ import {
   registerSchema,
   refreshSchema,
   redeemInvestorCodeSchema,
+  updateProfileSchema,
   type AuthResponse,
   type UserRole,
-} from "@juantreeph/shared";
+} from "@aquillarai/shared";
 import { prisma } from "../lib/prisma";
 import { normalizeEmail } from "../lib/investorCodes";
 import {
@@ -27,17 +28,19 @@ function toAuthUser(user: {
   email: string;
   fullName: string;
   role: UserRole;
+  phone?: string | null;
 }) {
   return {
     id: user.id,
     email: user.email,
     fullName: user.fullName,
     role: user.role,
+    phone: user.phone ?? null,
   };
 }
 
 async function issueTokens(
-  user: { id: string; email: string; fullName: string; role: UserRole },
+  user: { id: string; email: string; fullName: string; role: UserRole; phone?: string | null },
   deviceInfo?: string,
 ): Promise<AuthResponse> {
   const authUser = toAuthUser(user);
@@ -113,7 +116,7 @@ authRouter.post("/redeem-investor-code", requireAuth, async (req: AuthedRequest,
   }
 
   if (req.user!.role !== "USER") {
-    return res.status(400).json({ error: "Investor access is already enabled for this account" });
+    return res.status(400).json({ error: "Co-Planter access is already enabled for this account" });
   }
 
   const normalizedCode = parsed.data.code.trim().toUpperCase();
@@ -122,15 +125,15 @@ authRouter.post("/redeem-investor-code", requireAuth, async (req: AuthedRequest,
   });
 
   if (!accessCode) {
-    return res.status(404).json({ error: "Invalid investor access code" });
+    return res.status(404).json({ error: "Invalid co-planter access code" });
   }
 
   if (accessCode.redeemedById) {
-    return res.status(409).json({ error: "This investor access code has already been used" });
+    return res.status(409).json({ error: "This co-planter access code has already been used" });
   }
 
   if (accessCode.expiresAt && accessCode.expiresAt < new Date()) {
-    return res.status(410).json({ error: "This investor access code has expired" });
+    return res.status(410).json({ error: "This co-planter access code has expired" });
   }
 
   if (
@@ -138,7 +141,7 @@ authRouter.post("/redeem-investor-code", requireAuth, async (req: AuthedRequest,
     normalizeEmail(accessCode.assignedEmail) !== normalizeEmail(req.user!.email)
   ) {
     return res.status(403).json({
-      error: "This investor access code was issued for a different email address",
+      error: "This co-planter access code was issued for a different email address",
     });
   }
 
@@ -154,7 +157,7 @@ authRouter.post("/redeem-investor-code", requireAuth, async (req: AuthedRequest,
     return tx.user.update({
       where: { id: req.user!.id },
       data: { role: "INVESTOR" },
-      select: { id: true, email: true, fullName: true, role: true },
+      select: { id: true, email: true, fullName: true, role: true, phone: true },
     });
   });
 
@@ -223,5 +226,24 @@ authRouter.get("/me", requireAuth, async (req: AuthedRequest, res) => {
   if (!user) {
     return res.status(404).json({ error: "User not found" });
   }
-  return res.json({ user });
+  return res.json({ user: toAuthUser(user) });
+});
+
+authRouter.patch("/me", requireAuth, async (req: AuthedRequest, res) => {
+  const parsed = updateProfileSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: formatZodError(parsed.error) });
+  }
+
+  const data: { fullName?: string; phone?: string | null } = {};
+  if (parsed.data.fullName !== undefined) data.fullName = parsed.data.fullName;
+  if (parsed.data.phone !== undefined) data.phone = parsed.data.phone;
+
+  const user = await prisma.user.update({
+    where: { id: req.user!.id },
+    data,
+    select: { id: true, email: true, fullName: true, role: true, phone: true },
+  });
+
+  return res.json({ user: toAuthUser(user) });
 });

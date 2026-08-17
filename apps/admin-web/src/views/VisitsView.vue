@@ -157,14 +157,11 @@ onMounted(async () => {
 .visits-stat__value--ok { color: #1b7a3d; }
 .visits-stat__value--pending { color: #d97706; }
 .visits-stat__label { font-size: 0.7rem; font-weight: 600; color: var(--jt-sage-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.visits-table-card { margin-top: 1rem; padding: 0 0 1rem; }
-.visits-table-card__head { padding: 0.875rem 1.25rem 0; }
+.visits-table-card { margin-top: 1rem; padding: 0; overflow: hidden; }
+.visits-table-card__head { padding: 0.85rem var(--jt-table-pad-x); border-bottom: 1px solid var(--jt-border); background: var(--jt-surface); }
 .visits-table-card__count { font-size: 0.72rem; font-weight: 600; color: var(--jt-sage-muted); }
-.visits-loading, .visits-empty { padding: 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
+.visits-loading, .visits-empty { padding: var(--jt-table-pad-y) var(--jt-table-pad-x) 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
 .visits-table-wrap { overflow-x: auto; }
-.visits-table { width: 100%; font-size: 0.8125rem; }
-.visits-table th { padding: 0.6rem 1.25rem; background: var(--jt-surface); }
-.visits-table td { padding: 0.7rem 1.25rem; border-bottom: 1px solid #f0f4f2; vertical-align: middle; }
 .visits-table__steward { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; color: var(--jt-green-dark); }
 .visits-table__avatar { width: 1.5rem; height: 1.5rem; border-radius: 999px; object-fit: cover; }
 .visits-table__avatar--ph {
@@ -178,7 +175,8 @@ onMounted(async () => {
 .visits-table__photos:hover { text-decoration: underline; }
 .visits-pagination {
   display: flex; align-items: center; justify-content: center; gap: 0.75rem;
-  padding: 0.75rem 1.25rem 0;
+  padding: 0.75rem var(--jt-table-pad-x);
+  border-top: 1px solid var(--jt-border);
 }
 .visits-pagination__btn {
   display: inline-flex; align-items: center; gap: 0.25rem;
@@ -187,5 +185,5 @@ onMounted(async () => {
 }
 .visits-pagination__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .visits-pagination__info { font-size: 0.72rem; color: var(--jt-sage-muted); }
-.visits-error { padding: 0 1.25rem; font-size: 0.8rem; color: #dc2626; }
+.visits-error { padding: 0 var(--jt-table-pad-x) 1rem; font-size: 0.8rem; color: #dc2626; }
 </style>

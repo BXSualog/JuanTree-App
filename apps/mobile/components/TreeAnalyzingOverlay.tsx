@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDark,
   },
   backdropImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0.12,
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.primaryDark,
     opacity: 0.94,
   },

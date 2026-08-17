@@ -12,7 +12,7 @@ const BADGE_CONFIG: Record<
     dotColor: "#EF4444",
   },
   MONITORING: {
-    label: "MONITORING",
+    label: "DUE CARE",
     backgroundColor: "#F5EDD6",
     textColor: "#92670A",
     dotColor: "#EAB308",

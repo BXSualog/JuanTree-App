@@ -1,10 +1,10 @@
 ================================================================================
-JUANTREE — ADMIN DASHBOARD DESIGN SPEC
+AQUILLARAI — ADMIN DASHBOARD DESIGN SPEC
 ================================================================================
 
 BRAND
 -----
-Name: JuanTree (not JuanTreePH)
+Name: AquillarAi
 Theme: Light nature — mint (#EEF8F1, #D8F3DC), white cards, forest green accents
       (#2D6A4F, #40916C, #52B788)
 Status colors: Healthy green, Monitoring amber, At Risk red, Dead gray

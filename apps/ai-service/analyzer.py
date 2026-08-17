@@ -1,5 +1,5 @@
 """
-Tree image analysis engine for JuanTreePH Plant Doctor.
+Tree image analysis engine for AquillarAi Plant Doctor.
 
 Performs real color/texture analysis on the uploaded photo (foliage density,
 chlorosis, necrosis, canopy structure) and derives species, dimension

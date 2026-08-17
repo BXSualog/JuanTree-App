@@ -64,7 +64,7 @@ export function ScreenHeader({
               <Ionicons name="leaf" size={17} color={colors.surface} />
             </View>
             <View>
-              <Text style={styles.brandName}>JuanTree</Text>
+              <Text style={styles.brandName}>AquillarAi</Text>
               <Text style={styles.brandTagline}>Reforestation · Philippines</Text>
             </View>
           </View>

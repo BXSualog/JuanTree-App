@@ -7,6 +7,55 @@ import { requireAuth, requireRole, type AuthedRequest } from "../middleware/auth
 export const plotsRouter = Router();
 
 plotsRouter.get(
+  "/available",
+  requireAuth,
+  requireRole("INVESTOR"),
+  async (req: AuthedRequest, res) => {
+    const investorId = req.user!.id;
+    const ownedPlotIds = await getInvestorPlotIds(investorId);
+
+    const plots = await prisma.treePlot.findMany({
+      where: {
+        status: { in: ["ACTIVE", "PLANTING"] },
+        ...(ownedPlotIds.length ? { id: { notIn: ownedPlotIds } } : {}),
+      },
+      include: {
+        trees: { select: { id: true } },
+        investments: { select: { hectaresOwned: true } },
+        stewardAssignments: {
+          where: { active: true },
+          take: 1,
+          select: { id: true },
+        },
+      },
+      orderBy: { name: "asc" },
+    });
+
+    const available = plots
+      .map((plot) => {
+        const allocated = plot.investments.reduce((sum, inv) => sum + Number(inv.hectaresOwned), 0);
+        const hectares = Number(plot.hectares);
+        const remainingHectares = Math.max(0, hectares - allocated);
+        return {
+          id: plot.id,
+          name: plot.name,
+          species: plot.species,
+          hectares,
+          remainingHectares,
+          treeCount: plot.trees.length,
+          centerLat: Number(plot.centerLat),
+          centerLng: Number(plot.centerLng),
+          status: plot.status,
+          hasSteward: plot.stewardAssignments.length > 0,
+        };
+      })
+      .filter((plot) => plot.remainingHectares > 0);
+
+    return res.json({ plots: available });
+  },
+);
+
+plotsRouter.get(
   "/:id/reports",
   requireAuth,
   requireRole("INVESTOR"),
@@ -29,29 +78,29 @@ plotsRouter.get(
       return res.status(404).json({ error: "Plot not found" });
     }
 
-  const plotTreeIds = (
-    await prisma.tree.findMany({ where: { plotId }, select: { id: true } })
-  ).map((tree) => tree.id);
+    const plotTreeIds = (
+      await prisma.tree.findMany({ where: { plotId }, select: { id: true } })
+    ).map((tree) => tree.id);
 
-  const [visits, scans, inoculations] = await Promise.all([
-    prisma.fieldVisit.findMany({
-      where: { plotId },
-      include: {
-        steward: { select: { fullName: true } },
-        tree: { select: { tagCode: true } },
-        photos: { select: { storageUrl: true }, take: 1 },
-      },
-      orderBy: { visitedAt: "desc" },
-      take: 20,
-    }),
-    plotTreeIds.length
-      ? prisma.plantDoctorScan.findMany({
-          where: { treeId: { in: plotTreeIds } },
-          orderBy: { createdAt: "desc" },
-          take: 20,
-        })
-      : Promise.resolve([]),
-    prisma.inoculationEvent.findMany({
+    const [visits, scans, inoculations] = await Promise.all([
+      prisma.fieldVisit.findMany({
+        where: { plotId },
+        include: {
+          steward: { select: { fullName: true } },
+          tree: { select: { tagCode: true } },
+          photos: { select: { storageUrl: true }, take: 1 },
+        },
+        orderBy: { visitedAt: "desc" },
+        take: 20,
+      }),
+      plotTreeIds.length
+        ? prisma.plantDoctorScan.findMany({
+            where: { treeId: { in: plotTreeIds } },
+            orderBy: { createdAt: "desc" },
+            take: 20,
+          })
+        : Promise.resolve([]),
+      prisma.inoculationEvent.findMany({
         where: { plotId },
         include: {
           steward: { select: { fullName: true } },
@@ -60,10 +109,10 @@ plotsRouter.get(
         orderBy: { performedAt: "desc" },
         take: 20,
       }),
-  ]);
+    ]);
 
-  const reports = [
-    ...visits.map((visit) => ({
+    const reports = [
+      ...visits.map((visit) => ({
         id: visit.id,
         type: "FIELD_VISIT" as const,
         title: visit.tree

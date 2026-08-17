@@ -1,8 +1,8 @@
 <template>
   <div class="admin-page investors-page">
     <PageHeader
-      title="Investor Codes"
-      subtitle="Email-bound codes for new investors"
+      title="Co-Planter Codes"
+      subtitle="Email-bound codes for new co-planters / agarpreneurs"
       :icon="Ticket"
       icon-tone="amber"
     />
@@ -52,7 +52,7 @@
       </form>
 
       <p class="investors-hint">
-        Investor must register with this exact email, then redeem in Plant Doctor.
+        Co-Planter must register with this exact email, then redeem in Plant Doctor.
       </p>
 
       <div v-if="createdCode" class="investors-success">
@@ -343,14 +343,16 @@ onMounted(async () => {
 
 .investors-history {
   margin-top: 1rem;
-  padding: 1.125rem 0 0;
+  padding: 0;
+  overflow: hidden;
 }
 .investors-history__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.25rem 0.875rem;
+  padding: 0.85rem var(--jt-table-pad-x);
   border-bottom: 1px solid var(--jt-border);
+  background: var(--jt-surface);
 }
 .investors-history__head h2 {
   margin: 0;
@@ -365,30 +367,17 @@ onMounted(async () => {
 }
 
 .investors-loading {
-  padding: 1.5rem 1.25rem;
+  padding: 1.5rem var(--jt-table-pad-x);
   font-size: 0.85rem;
   color: var(--jt-sage);
 }
 .investors-empty {
-  margin: 1rem 1.25rem 1.25rem;
+  margin: 1rem var(--jt-table-pad-x) 1.25rem;
   padding: 1.5rem 1rem;
 }
 
 .investors-table-wrap {
   overflow-x: auto;
-}
-.investors-table {
-  width: 100%;
-  font-size: 0.8125rem;
-}
-.investors-table th {
-  padding: 0.6rem 1.25rem;
-  background: var(--jt-surface);
-}
-.investors-table td {
-  padding: 0.7rem 1.25rem;
-  border-bottom: 1px solid #f0f4f2;
-  vertical-align: middle;
 }
 .investors-table__email {
   font-weight: 600;

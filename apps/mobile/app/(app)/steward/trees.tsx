@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { getTreeStatusLabel } from "@aquillarai/shared";
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { colors, layout, radii } from "../../../constants/theme";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -22,8 +23,8 @@ type StatusFilter = "ALL" | "HEALTHY" | "MONITORING" | "AT_RISK";
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "ALL", label: "All" },
   { key: "HEALTHY", label: "Healthy" },
-  { key: "MONITORING", label: "Monitoring" },
-  { key: "AT_RISK", label: "At Risk" },
+  { key: "MONITORING", label: "Due Care" },
+  { key: "AT_RISK", label: "Intensive Care" },
 ];
 
 export default function StewardTreesScreen() {
@@ -137,7 +138,7 @@ export default function StewardTreesScreen() {
                   <Text style={styles.plot}>{item.plot}</Text>
                 </View>
                 <View style={[styles.statusBadge, statusStyle(item.status)]}>
-                  <Text style={styles.statusText}>{item.status.replace("_", " ")}</Text>
+                  <Text style={styles.statusText}>{getTreeStatusLabel(item.status)}</Text>
                 </View>
               </Pressable>
               <Pressable

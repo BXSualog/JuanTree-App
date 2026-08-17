@@ -61,4 +61,11 @@ export const STEWARD_QUICK_ACTIONS: StewardQuickAction[] = [
     iconColor: "#D93025",
     route: "/(app)/inoculation-ai",
   },
+  {
+    icon: "school-outline",
+    label: "Training",
+    tint: "#DBEAFE",
+    iconColor: "#1D4ED8",
+    route: "/(app)/training",
+  },
 ];

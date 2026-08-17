@@ -41,11 +41,9 @@ export function mergeFieldObservations(
   const summary = symptoms.length
     ? `Steward observed: ${symptoms.join(", ")}`
     : undefined;
-  const baseRecommendations = Array.isArray(result.recommendations)
-    ? result.recommendations.filter((rec): rec is string => typeof rec === "string")
-    : typeof result.recommendations === "string" && result.recommendations.trim()
-      ? [result.recommendations]
-      : [];
+  const baseRecommendations = result.recommendations.filter(
+    (rec): rec is string => typeof rec === "string",
+  );
 
   return {
     ...result,

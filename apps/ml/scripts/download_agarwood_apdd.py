@@ -18,7 +18,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import (  # noqa: E402
+from aquillarai_ml.config import (  # noqa: E402
     AGARWOOD_APDD_DOI,
     AGARWOOD_APDD_ZENODO_RECORD,
     AGARWOOD_APDD_ZIP,

@@ -1,8 +1,8 @@
 ================================================================================
-JUANTREEPH — TESTING PROCEDURES
+AQUILLARAI — TESTING PROCEDURES
 ================================================================================
 
-How to share this prototype with testers. JuanTreePH includes:
+How to share this prototype with testers. AquillarAi includes:
   - Mobile app (Expo React Native)
   - Admin web dashboard (Vue + Vite)
   - API (Express + Prisma)
@@ -65,15 +65,15 @@ build link to someone who expects to open the app at home without you online.
 
   Example message to tester:
 
-    JuanTreePH — Android test app
+    AquillarAi — Android test app
     1. Open this link on your phone and install: [preview APK link]
-    2. Open JuanTreePH and log in:
-         Email: investor@juantreeph.ph
+    2. Open AquillarAi and log in:
+         Email: investor@aquillarai.ph
          Password: Demo1234!
        (Other accounts in Users.txt)
     3. Try: Home, Trees, Map. No computer or Wi-Fi setup needed.
 
-EAS project: @xai10/juantreeph (https://expo.dev/accounts/xai10/projects/juantreeph)
+EAS project: @xai26/aquillarai (https://expo.dev/accounts/xai26/projects/aquillarai)
 
 
 ================================================================================
@@ -94,7 +94,7 @@ Steps:
 
   3. For mobile on a physical phone (same Wi-Fi):
      a) Dev build already installed: run npm start in apps/mobile; open the
-        JuanTreePH dev client on the phone (same network as your PC).
+        AquillarAi dev client on the phone (same network as your PC).
      b) Or set in apps/mobile/.env before a preview/dev rebuild:
           EXPO_PUBLIC_API_URL=http://YOUR_LAN_IP:3001
           EXPO_PUBLIC_AI_URL=http://YOUR_LAN_IP:8000
@@ -187,7 +187,7 @@ Use the preview profile — NOT development (dev client requires Metro on your P
 Monorepo builds (this repo):
   Git lives under apps/mobile OR use no-VCS upload from repo root:
     set EAS_NO_VCS=1
-    set EAS_PROJECT_ROOT=<path-to-JuanTreePH-root>
+    set EAS_PROJECT_ROOT=<path-to-AquillarAi-root>
     cd apps/mobile
     npx eas build --profile preview --platform android
   Or on Windows: add a preview script mirroring scripts/eas-build.ps1 with
@@ -243,8 +243,8 @@ Regardless of option, include a short test brief:
 
 Example message:
 
-  JuanTreePH prototype — test build
-  Admin: https://admin-demo.juantreeph.ph
+  AquillarAi prototype — test build
+  Admin: https://admin-demo.aquillarai.ph
   Android APK: [link]
   Password for all accounts: Demo1234!
   Accounts: see Users.txt
@@ -271,7 +271,7 @@ For a finished prototype handoff to non-technical users:
   3. Email login card only — not the full project folder
 
 For daily development on your phone:
-  - Development build (@xai10/juantreeph on Expo)
+  - Development build (@xai26/aquillarai on Expo)
   - npm start in apps/mobile while API runs via start-dev.bat
 
 

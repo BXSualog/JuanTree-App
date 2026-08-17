@@ -10,7 +10,7 @@ import {
   reviewStewardApplicationSchema,
   updatePlotSchema,
   updateUserStatusSchema,
-} from "@juantreeph/shared";
+} from "@aquillarai/shared";
 import { prisma } from "../lib/prisma";
 import { saveProfileImage } from "../lib/avatars";
 import { getPlotInvestorsMap, getPlotStewardsMap, plotHealthColor } from "../lib/plotMeta";
@@ -141,8 +141,8 @@ adminRouter.get("/stats", async (_req, res) => {
   if (pendingCodes > 0) {
     needsAttention.push({
       id: "pending-codes",
-      title: `${pendingCodes} investor code${pendingCodes > 1 ? "s" : ""} awaiting redemption`,
-      detail: "Share codes with investors so they can unlock portfolio access",
+      title: `${pendingCodes} co-planter code${pendingCodes > 1 ? "s" : ""} awaiting redemption`,
+      detail: "Share codes with co-planters so they can unlock portfolio access",
       level: "MONITORING",
     });
   }
@@ -150,7 +150,7 @@ adminRouter.get("/stats", async (_req, res) => {
   if (atRiskTrees > 0) {
     needsAttention.push({
       id: "at-risk-trees",
-      title: `${atRiskTrees} tree${atRiskTrees > 1 ? "s" : ""} at risk or dead`,
+      title: `${atRiskTrees} tree${atRiskTrees > 1 ? "s" : ""} in intensive care or dead`,
       detail: "Review grove health and schedule steward visits",
       level: atRiskTrees >= 5 ? "URGENT" : "MONITORING",
     });
@@ -166,8 +166,8 @@ adminRouter.get("/stats", async (_req, res) => {
     ...recentCodes.map((code) => ({
       id: code.id,
       title: code.redeemedBy
-        ? `${code.redeemedBy.fullName} redeemed investor access`
-        : `Investor code created for ${code.assignedEmail}`,
+        ? `${code.redeemedBy.fullName} redeemed co-planter access`
+        : `Co-Planter code created for ${code.assignedEmail}`,
       detail: code.code,
       time: (code.redeemedAt ?? code.createdAt).toISOString(),
     })),
@@ -220,7 +220,7 @@ adminRouter.post("/investor-invites", async (req: AuthedRequest, res) => {
   const existingUser = await prisma.user.findUnique({ where: { email: assignedEmail } });
   if (existingUser && existingUser.role !== "USER") {
     return res.status(409).json({
-      error: "This email already belongs to an account with investor or staff access",
+      error: "This email already belongs to an account with co-planter or staff access",
     });
   }
 
@@ -234,7 +234,7 @@ adminRouter.post("/investor-invites", async (req: AuthedRequest, res) => {
 
   if (pendingInvite) {
     return res.status(409).json({
-      error: "A pending investor access code already exists for this email",
+      error: "A pending co-planter access code already exists for this email",
       code: pendingInvite.code,
     });
   }
@@ -734,7 +734,7 @@ adminRouter.post("/investments", async (req, res) => {
   ]);
 
   if (!investor || investor.role !== "INVESTOR") {
-    return res.status(400).json({ error: "Invalid investor" });
+    return res.status(400).json({ error: "Invalid co-planter" });
   }
   if (!plot) return res.status(404).json({ error: "Plot not found" });
 
@@ -742,7 +742,7 @@ adminRouter.post("/investments", async (req, res) => {
     where: { investorId: parsed.data.investorId, plotId: parsed.data.plotId },
   });
   if (existingInvestment) {
-    return res.status(409).json({ error: "This investor already has an investment in this plot" });
+    return res.status(409).json({ error: "This co-planter already has an investment in this plot" });
   }
 
   const allocated = await prisma.investment.aggregate({

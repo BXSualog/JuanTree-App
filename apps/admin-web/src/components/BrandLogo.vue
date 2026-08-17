@@ -9,7 +9,7 @@
       <path d="M16 23V27" :stroke="stemStroke" stroke-width="2" stroke-linecap="round" />
       <path d="M13 26H19" :stroke="stemStroke" stroke-width="1.5" stroke-linecap="round" />
     </svg>
-    <span v-if="showName" class="brand-logo__name">JuanTree</span>
+    <span v-if="showName" class="brand-logo__name">AquillarAi</span>
   </div>
 </template>
 

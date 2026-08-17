@@ -218,7 +218,7 @@ export function AuthWaveHeader({ bodyColor = authTheme.bodyBase, topInset = 0 }:
               </Animated.View>
             </Animated.View>
           </View>
-          <Text style={styles.brand}>JuanTree</Text>
+          <Text style={styles.brand}>AquillarAi</Text>
           <Text style={styles.tagline}>Philippine tree stewardship</Text>
         </View>
       </LinearGradient>

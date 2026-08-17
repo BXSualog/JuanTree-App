@@ -158,7 +158,7 @@ export default function StewardToolsScreen() {
   const opsStatusText = useMemo(() => {
     const parts: string[] = [];
     parts.push(`${openTaskCount} open task${openTaskCount === 1 ? "" : "s"}`);
-    parts.push(`${atRiskCount} at risk`);
+    parts.push(`${atRiskCount} intensive care`);
     parts.push(weather ? `${weather.temperature}°C` : "—°C");
     return parts.join(" · ");
   }, [openTaskCount, atRiskCount, weather]);

@@ -1,4 +1,4 @@
-# JuanTreePH
+# AquillarAi
 
 Tree investment monitoring platform. Investors track trees by hectare; stewards geotag field visits; admins manage the system.
 

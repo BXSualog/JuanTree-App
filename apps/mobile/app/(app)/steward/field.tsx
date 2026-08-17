@@ -371,7 +371,7 @@ export default function StewardFieldScreen() {
 
               {selectedAssignment.investors.length > 0 ? (
                 <>
-                  <Text style={styles.sectionLabel}>INVESTOR PROGRESS</Text>
+                  <Text style={styles.sectionLabel}>CO-PLANTER PROGRESS</Text>
                   <Text style={styles.sectionHint}>
                     Completion reflects measurement and health work on this plot.
                   </Text>
@@ -386,7 +386,7 @@ export default function StewardFieldScreen() {
               ) : (
                 <View style={styles.noInvestorsCard}>
                   <Ionicons name="people-outline" size={20} color={colors.textMuted} />
-                  <Text style={styles.noInvestorsText}>No investors linked to this plot yet.</Text>
+                  <Text style={styles.noInvestorsText}>No co-planters linked to this plot yet.</Text>
                 </View>
               )}
 

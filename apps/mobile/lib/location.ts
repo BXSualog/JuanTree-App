@@ -33,7 +33,6 @@ export async function getCurrentCoords(): Promise<GeoCoords | null> {
 
     const position = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
-      mayRequireFreshLocation: true,
     });
 
     return toCoords(position);
@@ -52,21 +51,24 @@ export async function getAccurateCoords(options?: {
   try {
     if (!(await ensureLocationReady())) return null;
 
-    let best: GeoCoords | null = null;
+    const state: { best: GeoCoords | null } = { best: null };
 
     const consider = (position: Location.LocationObject) => {
       const coords = toCoords(position);
-      if (isMoreAccurate(coords, best)) best = coords;
+      if (isMoreAccurate(coords, state.best)) state.best = coords;
     };
 
     try {
       const initial = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.BestForNavigation,
-        mayRequireFreshLocation: true,
       });
       consider(initial);
-      if (best?.accuracyMeters != null && best.accuracyMeters <= targetAccuracyMeters) {
-        return best;
+      const snapshot = state.best;
+      if (
+        snapshot?.accuracyMeters != null &&
+        snapshot.accuracyMeters <= targetAccuracyMeters
+      ) {
+        return snapshot;
       }
     } catch {
       // Fall through to watch for a better fix.
@@ -87,7 +89,11 @@ export async function getAccurateCoords(options?: {
         },
         (position) => {
           consider(position);
-          if (best?.accuracyMeters != null && best.accuracyMeters <= targetAccuracyMeters) {
+          const snapshot = state.best;
+          if (
+            snapshot?.accuracyMeters != null &&
+            snapshot.accuracyMeters <= targetAccuracyMeters
+          ) {
             clearTimeout(timer);
             subscription?.remove();
             resolve();
@@ -103,7 +109,7 @@ export async function getAccurateCoords(options?: {
         });
     });
 
-    return best;
+    return state.best;
   } catch {
     return null;
   }

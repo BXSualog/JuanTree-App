@@ -1,6 +1,6 @@
 # Agarwood (Aquilaria) — Public Dataset Catalog for Dr Juan
 
-Priority order for JuanTreePH: **real Aquilaria leaf disease data first**, then **part-tagged field photos** (leaf, bark, trunk, wood), then comparator species.
+Priority order for AquillarAi: **real Aquilaria leaf disease data first**, then **part-tagged field photos** (leaf, bark, trunk, wood), then comparator species.
 
 ## Tier 1 — Agarwood-specific (use these first)
 
@@ -52,7 +52,7 @@ No large public **Aquilaria bark-only** ML dataset exists today. Strategy:
 | **iNaturalist `Aquilaria` genus** | Mixed parts | Extra volume; filter to `malaccensis` where possible |
 | **GBIF occurrences + media** | Field photos with metadata | `download_gbif_aquilaria.py` (optional) |
 | **BarkVisionAI** | **Bark only** — 13 Indian tree species (no Aquilaria) | Transfer learning for bark *texture* gate, not species ID |
-| **JuanTreePH field scans** | All parts | Admin labeling in Dr Juan Scans (best long-term) |
+| **AquillarAi field scans** | All parts | Admin labeling in Dr Juan Scans (best long-term) |
 
 **Tree part classes (Dr Juan):**
 

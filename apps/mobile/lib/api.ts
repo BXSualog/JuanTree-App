@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { parseApiError, type AuthResponse, type AuthUser, type TreeStatus } from "@juantreeph/shared";
+import { parseApiError, type AuthResponse, type AuthUser, type TreeStatus } from "@aquillarai/shared";
 import type { TreeMapPin } from "../components/map/types";
 import {
   clearSession,
@@ -177,6 +177,44 @@ export interface ApiActivityItem {
   detail: string;
 }
 
+export interface ApiAvailablePlot {
+  id: string;
+  name: string;
+  species: string | null;
+  hectares: number;
+  remainingHectares: number;
+  treeCount: number;
+  centerLat: number;
+  centerLng: number;
+  status: string;
+  hasSteward: boolean;
+}
+
+export interface ApiTreeMetric {
+  recordedAt: string;
+  heightM: number | null;
+  diameterCm: number | null;
+  soilMoistureLevel: number | null;
+  healthScore: number | null;
+}
+
+export interface ApiPlotReport {
+  id: string;
+  type: "FIELD_VISIT" | "SCAN" | "INOCULATION";
+  title: string;
+  detail: string;
+  time: string;
+  occurredAt: string;
+  photoUrl: string | null;
+}
+
+export interface ApiNotificationPrefs {
+  messages: boolean;
+  fieldVisits: boolean;
+  healthAlerts: boolean;
+  pushEnabled: boolean;
+}
+
 export interface ApiWeather {
   temperature: number;
   status: string;
@@ -263,6 +301,39 @@ export interface ApiInoculationCandidate {
   urgent: boolean;
 }
 
+export interface ApiInoculationEvent {
+  id: string;
+  treeId: string;
+  treeTag?: string;
+  treeSpecies?: string;
+  plotId: string;
+  plotName?: string;
+  performedAt: string;
+  compoundBatch: string | null;
+  method: string | null;
+  resinPhase: string;
+  notes: string | null;
+  photoUrls: string[];
+}
+
+export type CreateFieldVisitBody = {
+  plotId: string;
+  treeId?: string;
+  clientVisitId?: string;
+  visitedAt?: string;
+  lat: number;
+  lng: number;
+  accuracyM?: number;
+  notes?: string;
+  healthScore?: number;
+  heightM?: number;
+  diameterCm?: number;
+  canopySizeM?: number;
+  soilMoistureLevel?: number;
+  treeStatus?: TreeStatus;
+  photoDataUrls?: string[];
+};
+
 export interface ApiNotification {
   id: string;
   type: string;
@@ -323,6 +394,13 @@ export const api = {
   getMe(accessToken: string) {
     return request<{ user: AuthUser }>("/auth/me", {}, accessToken);
   },
+  updateProfile(accessToken: string, body: { fullName?: string; phone?: string | null }) {
+    return request<{ user: AuthUser }>(
+      "/auth/me",
+      { method: "PATCH", body: JSON.stringify(body) },
+      accessToken,
+    );
+  },
   getPortfolio(accessToken: string) {
     return request<{
       summary: {
@@ -333,16 +411,67 @@ export const api = {
         plotCount: number;
         healthPercent: number;
       };
+      investments: Array<{
+        id: string;
+        hectaresOwned: number;
+        investedAt: string;
+        plot: {
+          id: string;
+          name: string;
+          species: string | null;
+          hectares: number;
+          treeCount: number;
+        };
+      }>;
     }>("/investments/me", {}, accessToken);
+  },
+  getAvailablePlots(accessToken: string) {
+    return request<{ plots: ApiAvailablePlot[] }>("/plots/available", {}, accessToken);
+  },
+  createInvestment(accessToken: string, body: { plotId: string; hectaresOwned: number }) {
+    return request<{
+      investment: {
+        id: string;
+        hectaresOwned: number;
+        investedAt: string;
+        plot: {
+          id: string;
+          name: string;
+          species: string | null;
+          hectares: number;
+          treeCount: number;
+        };
+      };
+    }>("/investments", { method: "POST", body: JSON.stringify(body) }, accessToken);
   },
   getTrees(accessToken: string) {
     return request<{ trees: ApiTree[] }>("/trees", {}, accessToken);
   },
+  getTreeDetail(accessToken: string, treeId: string) {
+    return request<{ tree: ApiTree & { lastMeasuredAt?: string | null; canopySizeM?: number | null }; metrics: ApiTreeMetric[] }>(
+      `/trees/${treeId}`,
+      {},
+      accessToken,
+    );
+  },
   getTreeMap(accessToken: string) {
     return request<{ trees: ApiTree[]; plots: ApiMapPlot[] }>("/trees/map", {}, accessToken);
   },
+  getPlotReports(accessToken: string, plotId: string) {
+    return request<{
+      plot: { id: string; name: string; species: string | null };
+      reports: ApiPlotReport[];
+    }>(`/plots/${plotId}/reports`, {}, accessToken);
+  },
   getMessageThreads(accessToken: string) {
     return request<{ threads: ApiMessageThread[] }>("/conversations", {}, accessToken);
+  },
+  startConversation(accessToken: string, plotId: string) {
+    return request<{ conversationId: string; created: boolean }>(
+      "/conversations",
+      { method: "POST", body: JSON.stringify({ plotId }) },
+      accessToken,
+    );
   },
   getStewardMessageThreads(accessToken: string) {
     return request<{ threads: ApiMessageThread[] }>("/conversations/steward", {}, accessToken);
@@ -409,23 +538,7 @@ export const api = {
   },
   createFieldVisit(
     accessToken: string,
-    body: {
-      plotId: string;
-      treeId?: string;
-      clientVisitId?: string;
-      visitedAt?: string;
-      lat: number;
-      lng: number;
-      accuracyM?: number;
-      notes?: string;
-      healthScore?: number;
-      heightM?: number;
-      diameterCm?: number;
-      canopySizeM?: number;
-      soilMoistureLevel?: number;
-      treeStatus?: TreeStatus;
-      photoDataUrls?: string[];
-    },
+    body: CreateFieldVisitBody,
   ) {
     return request<{
       visit: {
@@ -489,6 +602,54 @@ export const api = {
       accessToken,
     );
   },
+  getInoculations(accessToken: string, treeId?: string) {
+    const query = treeId ? `?treeId=${encodeURIComponent(treeId)}` : "";
+    return request<{ inoculations: ApiInoculationEvent[] }>(
+      `/steward/inoculations${query}`,
+      {},
+      accessToken,
+    );
+  },
+  createInoculation(
+    accessToken: string,
+    body: {
+      treeId: string;
+      lat: number;
+      lng: number;
+      performedAt?: string;
+      compoundBatch?: string;
+      method?: string;
+      resinPhase?: "PRE_INOCULATION" | "ACTIVE_INDUCTION" | "POST_INOCULATION" | "EXTRACTION_READY";
+      notes?: string;
+      scanId?: string;
+      photoDataUrls?: string[];
+    },
+  ) {
+    return request<{
+      inoculation: {
+        id: string;
+        treeId: string;
+        plotId: string;
+        performedAt: string;
+        compoundBatch: string | null;
+        method: string | null;
+        resinPhase: string;
+        notes: string | null;
+        photoUrls: string[];
+      };
+    }>("/steward/inoculations", { method: "POST", body: JSON.stringify(body) }, accessToken);
+  },
+  batchSyncFieldVisits(accessToken: string, visits: CreateFieldVisitBody[]) {
+    return request<{
+      synced: number;
+      failed: number;
+      results: Array<{ clientVisitId?: string; visitId: string; deduplicated: boolean }>;
+    }>(
+      "/steward/field-visits/batch-sync",
+      { method: "POST", body: JSON.stringify({ visits }) },
+      accessToken,
+    );
+  },
   uploadVisitPhoto(
     accessToken: string,
     visitId: string,
@@ -511,6 +672,34 @@ export const api = {
     return request<{ notifications: ApiNotification[]; unreadCount: number }>(
       "/notifications",
       {},
+      accessToken,
+    );
+  },
+  getNotificationPreferences(accessToken: string) {
+    return request<{ preferences: ApiNotificationPrefs }>(
+      "/notifications/preferences",
+      {},
+      accessToken,
+    );
+  },
+  updateNotificationPreferences(accessToken: string, preferences: ApiNotificationPrefs) {
+    return request<{ preferences: ApiNotificationPrefs }>(
+      "/notifications/preferences",
+      { method: "PATCH", body: JSON.stringify(preferences) },
+      accessToken,
+    );
+  },
+  registerDeviceToken(accessToken: string, body: { token: string; platform: "ios" | "android" | "web" }) {
+    return request<{ ok: boolean }>(
+      "/notifications/device-token",
+      { method: "POST", body: JSON.stringify(body) },
+      accessToken,
+    );
+  },
+  unregisterDeviceToken(accessToken: string, token: string) {
+    return request<{ ok: boolean }>(
+      "/notifications/device-token",
+      { method: "DELETE", body: JSON.stringify({ token }) },
       accessToken,
     );
   },

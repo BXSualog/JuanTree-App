@@ -1,10 +1,10 @@
 ================================================================================
-JUANTREEPH — GEOTAGGED TREE INVESTMENT & MONITORING PLAN
+AQUILLARAI — GEOTAGGED TREE INVESTMENT & MONITORING PLAN
 ================================================================================
 
 PRODUCT CONCEPT
 ---------------
-JuanTreePH is a tree-investment monitoring platform inspired by tree-mapper apps.
+AquillarAi is a tree-investment monitoring platform inspired by tree-mapper apps.
 Investors fund tree plots measured in hectares. Stewards (field workers) visit
 assigned plots, capture geotagged observations (photos, health status, growth
 metrics), and submit updates that investors can view. Admins manage users,
@@ -17,7 +17,7 @@ approves before they can monitor.
 
 CONFIRMED TECH STACK
 --------------------
-Mobile (investors + stewards) : Expo SDK 53, React Native, TypeScript, EAS Build
+Mobile (investors + stewards) : Expo SDK 57, React Native 0.86, TypeScript, EAS Build
 Web admin dashboard           : Next.js 15 (App Router), React, TypeScript
 API                           : Node.js REST (Express)
 Database                      : MySQL 8
@@ -150,7 +150,7 @@ Admin:
 
 MONOREPO LAYOUT
 ---------------
-JuanTreePH/
+AquillarAi/
   apps/mobile/       Expo React Native + TypeScript
   apps/admin-web/    Next.js 15 admin dashboard
   apps/api/          Node.js API server

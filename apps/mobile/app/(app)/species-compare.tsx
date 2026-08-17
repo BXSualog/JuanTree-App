@@ -5,12 +5,13 @@ import {
   Text,
   View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderTopPadding } from "../../lib/screenInsets";
 import { useState } from "react";
 import type { ComponentProps } from "react";
+import { HubScreenHeader } from "../../components/HubScreenHeader";
 import { shadows } from "../../constants/shadows";
 import { colors, layout, radii } from "../../constants/theme";
 
@@ -159,37 +160,16 @@ const STRENGTHS: StrengthItem[] = [
 
 export default function SpeciesCompareScreen() {
   const insets = useSafeAreaInsets();
-  const topPadding = useHeaderTopPadding();
   const [activeMetric, setActiveMetric] = useState<Metric>("health");
   const metricDef = METRIC_DEFS.find((m) => m.key === activeMetric)!;
 
   return (
-    <View style={[styles.root, { paddingTop: topPadding }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
-        </Pressable>
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerEyebrow}>Crop Intelligence</Text>
-          <Text style={styles.headerTitle}>Multi-Species Comparison</Text>
-        </View>
-        <Pressable
-          style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
-          onPress={() => router.push("/(app)/species-hub")}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Species hub"
-        >
-          <Ionicons name="leaf-outline" size={20} color={colors.text} />
-        </Pressable>
-      </View>
+    <View style={styles.root}>
+      <LinearGradient
+        colors={["#F7FCF8", colors.background, "#EFF6FF"]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -199,6 +179,24 @@ export default function SpeciesCompareScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <HubScreenHeader
+          icon="bar-chart-outline"
+          title="Multi-Species Comparison"
+          subtitle="Health, yield, growth, and ROI across aromatic crops"
+          rightAction={
+            <Pressable
+              style={({ pressed }) => [styles.headerActionBtn, pressed && styles.pressed]}
+              onPress={() => router.push("/(app)/species-hub")}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Species hub"
+            >
+              <Ionicons name="leaf-outline" size={20} color={colors.surface} />
+            </Pressable>
+          }
+        />
+
+        <View style={styles.body}>
         {/* Metric selector */}
         <View style={styles.metricSelector}>
           {METRIC_DEFS.map((m) => {
@@ -206,31 +204,44 @@ export default function SpeciesCompareScreen() {
             return (
               <Pressable
                 key={m.key}
-                style={[styles.metricChip, active && styles.metricChipActive]}
+                style={({ pressed }) => [styles.metricChipWrap, pressed && styles.pressed]}
                 onPress={() => setActiveMetric(m.key)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
               >
-                <Ionicons
-                  name={m.icon}
-                  size={14}
-                  color={active ? colors.surface : colors.textMuted}
-                />
-                <Text
-                  style={[
-                    styles.metricChipText,
-                    active && styles.metricChipTextActive,
-                  ]}
-                >
-                  {m.label}
-                </Text>
+                {active ? (
+                  <LinearGradient
+                    colors={[colors.primary, colors.primaryLight]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.metricChipActive}
+                  >
+                    <Ionicons name={m.icon} size={14} color={colors.surface} />
+                    <Text style={styles.metricChipTextActive}>{m.label}</Text>
+                  </LinearGradient>
+                ) : (
+                  <LinearGradient
+                    colors={["#FFFFFF", "#F8FCF9"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.metricChip}
+                  >
+                    <Ionicons name={m.icon} size={14} color={colors.textMuted} />
+                    <Text style={styles.metricChipText}>{m.label}</Text>
+                  </LinearGradient>
+                )}
               </Pressable>
             );
           })}
         </View>
 
         {/* Bar chart comparison */}
-        <View style={styles.card}>
+        <LinearGradient
+          colors={["#FFFFFF", "#F8FCF9"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.card}
+        >
           <View style={styles.cardHeader}>
             <Ionicons name={metricDef.icon} size={16} color={colors.primary} />
             <Text style={styles.cardTitle}>
@@ -288,20 +299,26 @@ export default function SpeciesCompareScreen() {
               </View>
             ))}
           </View>
-        </View>
+        </LinearGradient>
 
-        {/* Summary cards — all metrics */}
-        <Text style={styles.sectionLabel}>FULL PERFORMANCE MATRIX</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionLabel}>Full performance matrix</Text>
+        </View>
         {SPECIES_DATA.map((sp) => (
           <SpeciesMatrixCard key={sp.id} species={sp} />
         ))}
 
-        {/* Competitive Strengths */}
-        <Text style={[styles.sectionLabel, { marginTop: 4 }]}>
-          COMPETITIVE STRENGTHS
-        </Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionLabel}>Competitive strengths</Text>
+        </View>
         {STRENGTHS.map((s) => (
-          <View key={s.species} style={styles.strengthCard}>
+          <LinearGradient
+            key={s.species}
+            colors={["#FFFFFF", `${s.color}08`]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.strengthCard, { borderColor: `${s.color}28` }]}
+          >
             <View
               style={[
                 styles.strengthIconWrap,
@@ -328,11 +345,15 @@ export default function SpeciesCompareScreen() {
               </View>
               <Text style={styles.strengthInsight}>{s.insight}</Text>
             </View>
-          </View>
+          </LinearGradient>
         ))}
 
-        {/* Portfolio value note */}
-        <View style={styles.portfolioCard}>
+        <LinearGradient
+          colors={["#1B4332", "#2D6A4F", "#40916C"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.portfolioCard}
+        >
           <View style={styles.portfolioHeader}>
             <Ionicons name="earth-outline" size={18} color={colors.primary} />
             <Text style={styles.portfolioTitle}>
@@ -355,6 +376,7 @@ export default function SpeciesCompareScreen() {
               )
             )}
           </View>
+        </LinearGradient>
         </View>
       </ScrollView>
     </View>
@@ -364,11 +386,7 @@ export default function SpeciesCompareScreen() {
 function SpeciesMatrixCard({ species: sp }: { species: SpeciesData }) {
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.matrixCard,
-        { borderLeftColor: sp.color },
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [pressed && styles.pressed]}
       onPress={() =>
         router.push(
           `/(app)/species-${sp.id}` as Parameters<typeof router.push>[0]
@@ -376,6 +394,12 @@ function SpeciesMatrixCard({ species: sp }: { species: SpeciesData }) {
       }
       accessibilityRole="button"
     >
+      <LinearGradient
+        colors={["#FFFFFF", sp.bg]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.matrixCard, { borderLeftColor: sp.color }]}
+      >
       <View style={styles.matrixTop}>
         <View style={[styles.matrixIconWrap, { backgroundColor: sp.bg }]}>
           <Ionicons name={sp.icon} size={16} color={sp.color} />
@@ -407,6 +431,7 @@ function SpeciesMatrixCard({ species: sp }: { species: SpeciesData }) {
           );
         })}
       </View>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -416,70 +441,51 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-
-  /* Header */
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: layout.screenPaddingX,
-    paddingVertical: 10,
-    backgroundColor: colors.background,
-    gap: 10,
-  },
-  headerBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
+  headerActionBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.14)",
     alignItems: "center",
     justifyContent: "center",
-    ...shadows.badge,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
   },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    gap: 1,
-  },
-  headerEyebrow: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: colors.text,
-  },
-
   scroll: { flex: 1 },
   content: {
+    gap: 0,
+  },
+  body: {
     paddingHorizontal: layout.screenPaddingX,
-    paddingTop: 10,
+    paddingTop: 14,
     gap: layout.cardGap,
   },
-
-  /* Metric selector */
   metricSelector: {
     flexDirection: "row",
     gap: 8,
   },
-  metricChip: {
+  metricChipWrap: {
     flex: 1,
+  },
+  metricChip: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     ...shadows.badge,
   },
   metricChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    paddingVertical: 10,
+    borderRadius: 12,
+    ...shadows.button,
   },
   metricChipText: {
     fontSize: 11,
@@ -487,14 +493,15 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   metricChipTextActive: {
+    fontSize: 11,
+    fontWeight: "700",
     color: colors.surface,
   },
-
-  /* Card */
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radii.card,
     padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(183, 228, 199, 0.36)",
     ...shadows.card,
   },
   cardHeader: {
@@ -509,12 +516,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
   },
-
+  sectionHeader: {
+    marginTop: 4,
+  },
   sectionLabel: {
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.3,
-    color: colors.textMuted,
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
   },
 
   /* Bar chart */
@@ -595,11 +603,12 @@ const styles = StyleSheet.create({
 
   /* Matrix cards */
   matrixCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.input,
     padding: 16,
     borderLeftWidth: 4,
     gap: 12,
+    borderWidth: 1,
+    borderColor: "rgba(183, 228, 199, 0.28)",
     ...shadows.card,
   },
   matrixTop: {
@@ -689,10 +698,10 @@ const styles = StyleSheet.create({
   strengthCard: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: colors.surface,
     borderRadius: radii.input,
     padding: 16,
     gap: 14,
+    borderWidth: 1,
     ...shadows.card,
   },
   strengthIconWrap: {
@@ -735,10 +744,10 @@ const styles = StyleSheet.create({
 
   /* Portfolio card */
   portfolioCard: {
-    backgroundColor: colors.primaryDark,
     borderRadius: radii.card,
     padding: 20,
     gap: 12,
+    overflow: "hidden",
     ...shadows.button,
   },
   portfolioHeader: {

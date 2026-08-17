@@ -14,11 +14,11 @@ from torch.utils.data import DataLoader
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import BATCH_SIZE, MODELS_ROOT, PROCESSED_ROOT, REPORTS_ROOT  # noqa: E402
-from jtp_ml.dataset import DiseaseMultilabelDataset, SpeciesFolderDataset  # noqa: E402
-from jtp_ml.models import build_classifier, build_multilabel_classifier  # noqa: E402
-from jtp_ml.train_utils import evaluate_classifier, evaluate_multilabel, get_device  # noqa: E402
-from jtp_ml.transforms import eval_transforms  # noqa: E402
+from aquillarai_ml.config import BATCH_SIZE, MODELS_ROOT, PROCESSED_ROOT, REPORTS_ROOT  # noqa: E402
+from aquillarai_ml.dataset import DiseaseMultilabelDataset, SpeciesFolderDataset  # noqa: E402
+from aquillarai_ml.models import build_classifier, build_multilabel_classifier  # noqa: E402
+from aquillarai_ml.train_utils import evaluate_classifier, evaluate_multilabel, get_device  # noqa: E402
+from aquillarai_ml.transforms import eval_transforms  # noqa: E402
 
 
 def eval_species(stage: str, device) -> dict:

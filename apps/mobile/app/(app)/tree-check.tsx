@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   decorWrap: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     overflow: "hidden",
   },
   decorBlob: {
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     ...shadows.badge,
   },
   introDecor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   introOrb: {
     position: "absolute",

@@ -24,7 +24,7 @@
           :class="{ active: activeRole === role }"
           @click="setRole(role)"
         >
-          {{ role }}
+          {{ getUserRoleLabel(role) }}
         </button>
       </div>
     </section>
@@ -56,7 +56,7 @@
               <td class="users-table__name">{{ user.fullName }}</td>
               <td>{{ user.email }}</td>
               <td>
-                <StatusBadge :label="user.role" :tone="roleTone(user.role)" />
+                <StatusBadge :label="getUserRoleLabel(user.role)" :tone="roleTone(user.role)" />
               </td>
               <td>
                 <StatusBadge
@@ -135,6 +135,7 @@ import PageHeader from "@/components/PageHeader.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { api, type AdminUser, type PaginationMeta } from "@/lib/api";
 import { getAdminToken } from "@/lib/auth";
+import { getUserRoleLabel } from "@/lib/labels";
 
 const PAGE_SIZE = 10;
 const roles = ["ALL", "USER", "INVESTOR", "STEWARD", "ADMIN"] as const;
@@ -257,9 +258,9 @@ onMounted(loadUsers);
 .users-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 1rem;
   margin-top: 1.25rem;
-  padding: 1rem 1.25rem;
+  padding: 1.25rem var(--jt-table-pad-x);
 }
 @media (min-width: 768px) {
   .users-toolbar {
@@ -274,7 +275,7 @@ onMounted(loadUsers);
 .users-toolbar__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .users-table-card {
@@ -285,38 +286,26 @@ onMounted(loadUsers);
 .users-table-card__head {
   display: flex;
   justify-content: flex-end;
-  padding: 0.75rem 1.25rem;
+  padding: 0.85rem var(--jt-table-pad-x);
   border-bottom: 1px solid var(--jt-border);
   background: var(--jt-surface);
 }
 .users-table-card__count {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--jt-sage-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--jt-sage);
 }
 
 .users-loading,
 .users-empty {
-  padding: 1.5rem 1.25rem;
-  font-size: 0.85rem;
+  padding: 2.5rem var(--jt-table-pad-x);
+  font-size: 0.88rem;
   color: var(--jt-sage);
+  text-align: center;
 }
 
 .users-table-wrap {
   overflow-x: auto;
-}
-.users-table {
-  width: 100%;
-  font-size: 0.8125rem;
-}
-.users-table th {
-  padding: 0.6rem 1.25rem;
-  background: var(--jt-surface);
-}
-.users-table td {
-  padding: 0.7rem 1.25rem;
-  border-bottom: 1px solid #f0f4f2;
-  vertical-align: middle;
 }
 .users-table__name {
   font-weight: 600;
@@ -326,8 +315,8 @@ onMounted(loadUsers);
   color: var(--jt-sage);
 }
 .users-table__action {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.78rem;
 }
 
 .users-pagination {
@@ -335,46 +324,51 @@ onMounted(loadUsers);
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 1rem 1.25rem;
+  padding: 1.25rem var(--jt-table-pad-x);
   border-top: 1px solid var(--jt-border);
 }
 .users-pagination__btn {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--jt-border);
+  padding: 0.5rem 1rem;
+  border-radius: var(--jt-radius);
+  border: 1px solid var(--jt-border-strong);
   background: white;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--jt-green);
   cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  transition: var(--transition-smooth);
 }
 .users-pagination__btn:hover:not(:disabled) {
   background: var(--jt-surface);
+  border-color: var(--jt-green-light);
+  transform: translateY(-1px);
 }
 .users-pagination__btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
+  transform: none;
 }
 .users-pagination__pages {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
 }
 .users-pagination__page {
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.4rem;
-  border-radius: 0.5rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--jt-radius);
   border: 1px solid transparent;
   background: transparent;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--jt-sage);
   cursor: pointer;
+  transition: var(--transition-smooth);
 }
 .users-pagination__page:hover:not(.users-pagination__page--active) {
   background: var(--jt-surface);
@@ -384,24 +378,26 @@ onMounted(loadUsers);
   background: var(--jt-green-dark);
   color: white;
   border-color: var(--jt-green-dark);
+  box-shadow: 0 4px 10px rgba(27, 67, 50, 0.18);
 }
 .users-pagination__ellipsis {
-  padding: 0 0.25rem;
-  font-size: 0.78rem;
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
   color: var(--jt-sage-muted);
 }
 .users-pagination__info {
   margin: 0;
-  padding: 0 1.25rem 1rem;
+  padding: 0 var(--jt-table-pad-x) 1.25rem;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--jt-sage-muted);
 }
 
 .users-error {
   margin: 0;
-  padding: 0 1.25rem 1rem;
-  font-size: 0.8rem;
+  padding: 0 var(--jt-table-pad-x) 1.25rem;
+  font-size: 0.82rem;
   color: #dc2626;
 }
 </style>

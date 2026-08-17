@@ -27,14 +27,14 @@ const STATUS_THEMES: Record<string, StatusTheme> = {
     icon: "checkmark-circle",
   },
   MONITORING: {
-    label: "Monitoring",
+    label: "Due Care",
     color: colors.monitoring,
     bg: "#FBF0CE",
     gradient: ["#FFF8E6", "#FBF0CE"],
     icon: "eye-outline",
   },
   AT_RISK: {
-    label: "At risk",
+    label: "Intensive Care",
     color: colors.atRisk,
     bg: "#FDECEC",
     gradient: ["#FFF1F1", "#FDECEC"],

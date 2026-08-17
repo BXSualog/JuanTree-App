@@ -87,7 +87,7 @@ const STANDARD_PROTOCOL: ProtocolStep[] = [
   },
   {
     step: 5,
-    title: "Log in JuanTree",
+    title: "Log in AquillarAi",
     body: "Record tree ID, compound batch, drill depth, and weather conditions for traceability.",
   },
   {
@@ -210,7 +210,13 @@ export function buildEligibilityChecks(
     {
       label: "Health score (≥ 80)",
       passed: tree.healthScore >= 80,
-      detail: `${tree.healthScore}/100 — ${tree.healthStatus.replace("_", " ")}`,
+      detail: `${tree.healthScore}/100 — ${
+        tree.healthStatus === "at_risk"
+          ? "intensive care"
+          : tree.healthStatus === "monitoring"
+            ? "due care"
+            : "healthy"
+      }`,
     },
     {
       label: "No active disease flags",

@@ -12,32 +12,38 @@ import { shadows } from "../../constants/shadows";
 import { colors, layout, radii } from "../../constants/theme";
 
 const HANDLE_HEIGHT = 56;
-const BUTTONS_HEIGHT = 172;
-const COLLAPSED_HEIGHT = HANDLE_HEIGHT;
-const EXPANDED_HEIGHT = HANDLE_HEIGHT + BUTTONS_HEIGHT;
+const BUTTON_ROW = 58;
+const SECONDARY_ROW = 52;
 
 type InoculationActionToastProps = {
   bottomInset: number;
   onRunScan: () => void;
   onCropIntelligence: () => void;
+  onLogInoculation?: () => void;
 };
 
 export function InoculationActionToast({
   bottomInset,
   onRunScan,
   onCropIntelligence,
+  onLogInoculation,
 }: InoculationActionToastProps) {
-  const heightAnim = useRef(new Animated.Value(COLLAPSED_HEIGHT)).current;
-  const dragStart = useRef(COLLAPSED_HEIGHT);
+  const buttonCount = onLogInoculation ? 3 : 2;
+  const buttonsHeight = BUTTON_ROW + SECONDARY_ROW * (buttonCount - 1) + 8 * (buttonCount - 1) + 20;
+  const collapsedHeight = HANDLE_HEIGHT;
+  const expandedHeight = HANDLE_HEIGHT + buttonsHeight;
+
+  const heightAnim = useRef(new Animated.Value(collapsedHeight)).current;
+  const dragStart = useRef(collapsedHeight);
 
   const hintOpacity = heightAnim.interpolate({
-    inputRange: [COLLAPSED_HEIGHT, COLLAPSED_HEIGHT + 24, EXPANDED_HEIGHT],
+    inputRange: [collapsedHeight, collapsedHeight + 24, expandedHeight],
     outputRange: [1, 0.35, 0],
     extrapolate: "clamp",
   });
 
   const bodyOpacity = heightAnim.interpolate({
-    inputRange: [COLLAPSED_HEIGHT, COLLAPSED_HEIGHT + 20, EXPANDED_HEIGHT],
+    inputRange: [collapsedHeight, collapsedHeight + 20, expandedHeight],
     outputRange: [0, 0.6, 1],
     extrapolate: "clamp",
   });
@@ -48,32 +54,32 @@ export function InoculationActionToast({
       onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 4,
       onPanResponderGrant: () => {
         heightAnim.stopAnimation((value) => {
-          dragStart.current = typeof value === "number" ? value : COLLAPSED_HEIGHT;
+          dragStart.current = typeof value === "number" ? value : collapsedHeight;
         });
       },
       onPanResponderMove: (_, gesture) => {
         const nextHeight = Math.min(
-          EXPANDED_HEIGHT,
-          Math.max(COLLAPSED_HEIGHT, dragStart.current - gesture.dy),
+          expandedHeight,
+          Math.max(collapsedHeight, dragStart.current - gesture.dy),
         );
         heightAnim.setValue(nextHeight);
       },
       onPanResponderRelease: (_, gesture) => {
         heightAnim.stopAnimation((value) => {
-          const current = typeof value === "number" ? value : COLLAPSED_HEIGHT;
-          const midpoint = (COLLAPSED_HEIGHT + EXPANDED_HEIGHT) / 2;
+          const current = typeof value === "number" ? value : collapsedHeight;
+          const midpoint = (collapsedHeight + expandedHeight) / 2;
 
           if (gesture.vy < -0.35 || gesture.dy < -28) {
-            snapTo(EXPANDED_HEIGHT);
+            snapTo(expandedHeight);
             return;
           }
 
           if (gesture.vy > 0.35 || gesture.dy > 28) {
-            snapTo(COLLAPSED_HEIGHT);
+            snapTo(collapsedHeight);
             return;
           }
 
-          snapTo(current >= midpoint ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT);
+          snapTo(current >= midpoint ? expandedHeight : collapsedHeight);
         });
       },
     }),
@@ -107,22 +113,58 @@ export function InoculationActionToast({
         </Animated.View>
       </View>
 
-      <Animated.View style={[styles.body, { opacity: bodyOpacity }]}>
-        <Pressable
-          style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
-          onPress={onRunScan}
-          accessibilityRole="button"
-          accessibilityLabel="Run Tree Scan"
-        >
-          <View style={styles.primaryIconWrap}>
-            <Ionicons name="scan-outline" size={20} color={colors.primary} />
-          </View>
-          <View style={styles.btnCopy}>
-            <Text style={styles.primaryBtnText}>Run Tree Scan</Text>
-            <Text style={styles.primaryBtnSub}>Capture new foliage photos</Text>
-          </View>
-          <Ionicons name="arrow-forward" size={16} color="rgba(255,255,255,0.85)" />
-        </Pressable>
+      <Animated.View style={[styles.body, { height: buttonsHeight, opacity: bodyOpacity }]}>
+        {onLogInoculation ? (
+          <Pressable
+            style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
+            onPress={onLogInoculation}
+            accessibilityRole="button"
+            accessibilityLabel="Log inoculation"
+          >
+            <View style={styles.primaryIconWrap}>
+              <Ionicons name="create-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.btnCopy}>
+              <Text style={styles.primaryBtnText}>Log inoculation</Text>
+              <Text style={styles.primaryBtnSub}>POST to plantation record</Text>
+            </View>
+            <Ionicons name="arrow-forward" size={16} color="rgba(255,255,255,0.85)" />
+          </Pressable>
+        ) : (
+          <Pressable
+            style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
+            onPress={onRunScan}
+            accessibilityRole="button"
+            accessibilityLabel="Run Tree Scan"
+          >
+            <View style={styles.primaryIconWrap}>
+              <Ionicons name="scan-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.btnCopy}>
+              <Text style={styles.primaryBtnText}>Run Tree Scan</Text>
+              <Text style={styles.primaryBtnSub}>Capture new foliage photos</Text>
+            </View>
+            <Ionicons name="arrow-forward" size={16} color="rgba(255,255,255,0.85)" />
+          </Pressable>
+        )}
+
+        {onLogInoculation ? (
+          <Pressable
+            style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
+            onPress={onRunScan}
+            accessibilityRole="button"
+            accessibilityLabel="Run Tree Scan"
+          >
+            <View style={styles.secondaryIconWrap}>
+              <Ionicons name="scan-outline" size={18} color={colors.primaryLight} />
+            </View>
+            <View style={styles.btnCopy}>
+              <Text style={styles.secondaryBtnText}>Run Tree Scan</Text>
+              <Text style={styles.secondaryBtnSub}>Capture new foliage photos</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.sage} />
+          </Pressable>
+        ) : null}
 
         <Pressable
           style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
@@ -144,8 +186,8 @@ export function InoculationActionToast({
   );
 }
 
-export const INOCULATION_ACTION_TOAST_COLLAPSED_HEIGHT = COLLAPSED_HEIGHT;
-export const INOCULATION_ACTION_TOAST_EXPANDED_HEIGHT = EXPANDED_HEIGHT;
+export const INOCULATION_ACTION_TOAST_COLLAPSED_HEIGHT = HANDLE_HEIGHT;
+export const INOCULATION_ACTION_TOAST_EXPANDED_HEIGHT = HANDLE_HEIGHT + BUTTON_ROW + SECONDARY_ROW * 2 + 36;
 
 const styles = StyleSheet.create({
   toast: {
@@ -188,7 +230,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   body: {
-    height: BUTTONS_HEIGHT,
     paddingHorizontal: layout.screenPaddingX,
     paddingTop: 10,
     paddingBottom: 10,

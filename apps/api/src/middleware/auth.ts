@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import type { UserRole } from "@juantreeph/shared";
+import type { UserRole } from "@aquillarai/shared";
 import { verifyAccessToken } from "../lib/tokens";
 
 export interface AuthedRequest extends Request {

@@ -16,6 +16,7 @@ import { ScreenHeader } from "../../../components/ScreenHeader";
 import { TreeDetailModal } from "../../../components/TreeDetailModal";
 import { getPlotFillColor } from "../../../components/map/utils";
 import { shadows } from "../../../constants/shadows";
+import { getTreeStatusLabel } from "@aquillarai/shared";
 import { colors, layout, radii } from "../../../constants/theme";
 import { useAuth } from "../../../contexts/AuthContext";
 import { api, formatDiameterInches, type ApiMapPlot, type ApiTree } from "../../../lib/api";
@@ -26,8 +27,8 @@ type StatusFilter = "ALL" | "HEALTHY" | "MONITORING" | "AT_RISK";
 const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "ALL", label: "All" },
   { key: "HEALTHY", label: "Healthy" },
-  { key: "MONITORING", label: "Monitoring" },
-  { key: "AT_RISK", label: "At Risk" },
+  { key: "MONITORING", label: "Due Care" },
+  { key: "AT_RISK", label: "Intensive Care" },
 ];
 
 interface TreeSection {
@@ -354,13 +355,13 @@ function PlotSummaryCard({ plot, onPress }: { plot: PlotSummary; onPress: () => 
           {plot.monitoringCount > 0 ? (
             <View style={styles.footerChip}>
               <View style={[styles.statusChipDot, { backgroundColor: colors.monitoring }]} />
-              <Text style={styles.footerText}>{plot.monitoringCount} monitor</Text>
+              <Text style={styles.footerText}>{plot.monitoringCount} due care</Text>
             </View>
           ) : null}
           {plot.atRiskCount > 0 ? (
             <View style={styles.footerChip}>
               <View style={[styles.statusChipDot, { backgroundColor: colors.atRisk }]} />
-              <Text style={styles.footerText}>{plot.atRiskCount} at risk</Text>
+              <Text style={styles.footerText}>{plot.atRiskCount} intensive care</Text>
             </View>
           ) : null}
           {plot.species ? (
@@ -382,7 +383,7 @@ function TreeCard({ item, onPress }: { item: ApiTree; onPress: () => void }) {
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${item.species} ${item.tag}, ${item.status.replace("_", " ").toLowerCase()}`}
+      accessibilityLabel={`${item.species} ${item.tag}, ${getTreeStatusLabel(item.status).toLowerCase()}`}
     >
       <View style={[styles.accentBar, { backgroundColor: theme.color }]} />
       <View style={styles.cardInner}>
@@ -452,7 +453,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: theme.tint }]}>
       <View style={[styles.badgeDot, { backgroundColor: theme.color }]} />
-      <Text style={[styles.badgeText, { color: theme.textColor }]}>{status.replace("_", " ")}</Text>
+      <Text style={[styles.badgeText, { color: theme.textColor }]}>{getTreeStatusLabel(status)}</Text>
     </View>
   );
 }

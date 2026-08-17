@@ -5,7 +5,7 @@
     <div v-if="!loading" class="plots-stats">
       <div class="plots-stat"><span class="plots-stat__value">{{ plots.length }}</span><span class="plots-stat__label">Plots</span></div>
       <div class="plots-stat"><span class="plots-stat__value">{{ totalTrees }}</span><span class="plots-stat__label">Trees</span></div>
-      <div class="plots-stat"><span class="plots-stat__value">{{ totalInvestors }}</span><span class="plots-stat__label">Investors</span></div>
+      <div class="plots-stat"><span class="plots-stat__value">{{ totalInvestors }}</span><span class="plots-stat__label">Co-Planters</span></div>
       <div class="plots-stat"><span class="plots-stat__value">{{ unassignedStewardPlots }}</span><span class="plots-stat__label">No steward</span></div>
     </div>
 
@@ -57,7 +57,7 @@
               <th>Plot</th>
               <th>Size</th>
               <th>Health</th>
-              <th>Investors</th>
+              <th>Co-Planters</th>
               <th>Steward</th>
             </tr>
           </thead>
@@ -69,7 +69,11 @@
               </td>
               <td class="plots-table__muted">{{ plot.hectares }} ha · {{ plot.treeCount }} trees</td>
               <td class="plots-table__health">
-                <span class="ok">{{ plot.healthyCount }}</span>/<span class="watch">{{ plot.monitoringCount }}</span>/<span class="risk">{{ plot.atRiskCount }}</span>
+                <div class="health-badges-group">
+                  <span class="health-badge health-badge--ok" title="Healthy">{{ plot.healthyCount }}</span>
+                  <span class="health-badge health-badge--watch" title="Due Care">{{ plot.monitoringCount }}</span>
+                  <span class="health-badge health-badge--risk" title="Intensive Care">{{ plot.atRiskCount }}</span>
+                </div>
               </td>
               <td class="plots-table__muted">{{ formatParties(plot.investors) }}</td>
               <td class="plots-table__muted">{{ formatParties(plot.stewards) || "—" }}</td>
@@ -155,38 +159,72 @@ onMounted(async () => {
 .plots-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 .plots-stat {
   display: flex; align-items: baseline; gap: 0.4rem;
-  padding: 0.45rem 0.85rem; border-radius: 999px;
+  padding: 0.5rem 1rem; border-radius: 999px;
   background: white; border: 1px solid var(--jt-border); box-shadow: var(--jt-shadow);
+  transition: var(--transition-smooth);
+}
+.plots-stat:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.05);
+  border-color: var(--jt-border-strong);
 }
 .plots-stat__value { font-size: 0.9rem; font-weight: 700; color: var(--jt-green-dark); }
 .plots-stat__label { font-size: 0.7rem; font-weight: 600; color: var(--jt-sage-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.plots-form-card { margin-top: 1rem; padding: 1.125rem 1.25rem; }
-.plots-form { display: grid; gap: 0.75rem; align-items: end; }
+.plots-form-card { margin-top: 1rem; padding: 1.25rem; }
+.plots-form { display: grid; gap: 0.85rem; align-items: end; }
 @media (min-width: 900px) {
   .plots-form { grid-template-columns: 1.2fr 5rem 1fr 6.5rem 6.5rem auto; }
 }
-.plots-form__submit { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.plots-form__submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; height: 2.75rem; }
 .plots-optional { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--jt-sage-muted); font-size: 0.6rem; }
 .plots-error { margin: 0.75rem 0 0; font-size: 0.8rem; color: #dc2626; }
-.plots-history { margin-top: 1rem; padding: 1.125rem 0 0; }
+.plots-history { margin-top: 1rem; padding: 0; overflow: hidden; }
 .plots-history__head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 1.25rem 0.875rem; border-bottom: 1px solid var(--jt-border);
+  padding: 0.85rem var(--jt-table-pad-x); border-bottom: 1px solid var(--jt-border);
+  background: var(--jt-surface);
 }
 .plots-history__head h2 { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--jt-green-dark); }
-.plots-history__link { font-size: 0.72rem; font-weight: 600; color: var(--jt-green); text-decoration: none; }
-.plots-history__link:hover { text-decoration: underline; }
-.plots-loading { padding: 1.5rem 1.25rem; font-size: 0.85rem; color: var(--jt-sage); }
-.plots-empty { margin: 1rem 1.25rem 1.25rem; padding: 1.5rem 1rem; }
+.plots-history__link { font-size: 0.8rem; font-weight: 600; color: var(--jt-green); text-decoration: none; transition: var(--transition-smooth); }
+.plots-history__link:hover { color: var(--jt-green-bright); transform: translateX(2px); }
+.plots-loading { padding: 2rem var(--jt-table-pad-x); font-size: 0.85rem; color: var(--jt-sage); }
+.plots-empty { margin: 1.25rem; padding: 2.5rem 1.5rem; }
 .plots-table-wrap { overflow-x: auto; }
-.plots-table { width: 100%; font-size: 0.8125rem; }
-.plots-table th { padding: 0.6rem 1.25rem; background: var(--jt-surface); }
-.plots-table td { padding: 0.7rem 1.25rem; border-bottom: 1px solid #f0f4f2; vertical-align: middle; }
 .plots-table__name { font-weight: 600; color: var(--jt-green-dark); }
-.plots-table__sub { display: block; margin-top: 0.15rem; font-size: 0.72rem; font-weight: 500; color: var(--jt-sage-muted); }
+.plots-table__sub { display: block; margin-top: 0.2rem; font-size: 0.75rem; font-weight: 500; color: var(--jt-sage-muted); }
 .plots-table__muted { color: var(--jt-sage); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plots-table__health { font-variant-numeric: tabular-nums; font-size: 0.78rem; }
-.plots-table__health .ok { color: #1b7a3d; }
-.plots-table__health .watch { color: #d97706; }
-.plots-table__health .risk { color: #dc2626; }
+
+/* Health badges layout */
+.plots-table__health { font-variant-numeric: tabular-nums; }
+.health-badges-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+.health-badge--ok {
+  background: #ecfdf3;
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.15);
+}
+.health-badge--watch {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid rgba(217, 119, 6, 0.15);
+}
+.health-badge--risk {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.15);
+}
 </style>

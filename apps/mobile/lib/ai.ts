@@ -153,11 +153,12 @@ export async function analyzeTreeImage(
 }
 
 function normalizeTreeScanResult(data: unknown): TreeScanResult {
-  const raw = data as TreeScanResult;
-  const recommendations = Array.isArray(raw.recommendations)
-    ? raw.recommendations.filter((rec): rec is string => typeof rec === "string")
-    : typeof raw.recommendations === "string" && raw.recommendations.trim()
-      ? [raw.recommendations]
+  const raw = data as TreeScanResult & { recommendations?: string[] | string };
+  const rawRecommendations = raw.recommendations as string[] | string | undefined;
+  const recommendations = Array.isArray(rawRecommendations)
+    ? rawRecommendations.filter((rec): rec is string => typeof rec === "string")
+    : typeof rawRecommendations === "string" && rawRecommendations.trim()
+      ? [rawRecommendations]
       : [];
 
   return {

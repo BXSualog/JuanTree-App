@@ -1,20 +1,20 @@
 services:
   mysql:
     image: mysql:8.0
-    container_name: juantreeph-mysql
+    container_name: aquillarai-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: juantreeph
-      MYSQL_USER: juantreeph
-      MYSQL_PASSWORD: juantreeph
+      MYSQL_DATABASE: aquillarai
+      MYSQL_USER: aquillarai
+      MYSQL_PASSWORD: aquillarai
     ports:
       - "3307:3306"
     volumes:
-      - juantreeph_mysql_data:/var/lib/mysql
+      - aquillarai_mysql_data:/var/lib/mysql
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ujuantreeph", "-pjuantreeph"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uaquillarai", "-paquillarai"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -23,23 +23,23 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    container_name: juantreeph-api
+    container_name: aquillarai-api
     restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy
     environment:
-      DATABASE_URL: mysql://juantreeph:juantreeph@mysql:3306/juantreeph
+      DATABASE_URL: mysql://aquillarai:aquillarai@mysql:3306/aquillarai
       JWT_ACCESS_SECRET: change-me-access-secret-min-32-chars
       JWT_REFRESH_SECRET: change-me-refresh-secret-min-32-chars
       API_PORT: 3001
-      CORS_ORIGINS: http://localhost:5173,http://localhost:8081
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://localhost:8081
       STORAGE_PROVIDER: local
     ports:
       - "3001:3001"
     volumes:
-      - juantreeph_uploads:/app/uploads
+      - aquillarai_uploads:/app/uploads
 
 volumes:
-  juantreeph_mysql_data:
-  juantreeph_uploads:
+  aquillarai_mysql_data:
+  aquillarai_uploads:

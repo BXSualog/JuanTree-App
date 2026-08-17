@@ -15,13 +15,13 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import (  # noqa: E402
+from aquillarai_ml.config import (  # noqa: E402
     AI_SERVICE_MODELS,
     IMAGE_SIZE,
     MOBILE_ML_ASSETS,
     MODELS_ROOT,
 )
-from jtp_ml.models import build_classifier, build_multilabel_classifier, build_tree_gate  # noqa: E402
+from aquillarai_ml.models import build_classifier, build_multilabel_classifier, build_tree_gate  # noqa: E402
 
 
 def _sha256(path: Path) -> str:

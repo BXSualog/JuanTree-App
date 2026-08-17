@@ -1,5 +1,5 @@
 import type { TreeStatus } from "@prisma/client";
-import type { CreateFieldVisitInput } from "@juantreeph/shared";
+import { getTreeStatusLabel, type CreateFieldVisitInput } from "@aquillarai/shared";
 import { prisma } from "./prisma";
 import { notifyPlotInvestors } from "./notifications";
 import { recordTreeEvent } from "./treeEvents";
@@ -104,7 +104,7 @@ export async function applyTreeMetricsUpdate(
     });
     await notifyPlotInvestors(existingTree.plotId, "TREE_AT_RISK", {
       title: `Tree ${existingTree.tagCode} needs attention`,
-      body: `Status changed to ${nextStatus.replace("_", " ").toLowerCase()}.`,
+      body: `Status changed to ${getTreeStatusLabel(nextStatus).toLowerCase()}.`,
       plotId: existingTree.plotId,
       treeId,
       visitId,

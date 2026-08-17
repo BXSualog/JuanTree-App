@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import type { FieldTool } from "../../constants/fieldTools";
 import { shadows } from "../../constants/shadows";
@@ -12,38 +13,50 @@ interface QuickToolTileProps {
 export function QuickToolTile({ tool, onPress }: QuickToolTileProps) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.toolTile, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.toolTileWrap, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${tool.label}. ${tool.description}`}
     >
-      <View style={styles.toolIconWrap}>
-        <View style={[styles.toolIconBg, { backgroundColor: tool.tint }]}>
-          <Ionicons name={tool.icon} size={22} color={tool.iconColor} />
+      <LinearGradient
+        colors={[tool.tint, "#FFFFFF"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.toolTile, { borderColor: `${tool.iconColor}40` }]}
+      >
+        <View style={styles.toolIconWrap}>
+          <LinearGradient
+            colors={[tool.iconColor, tool.iconColor]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.toolIconBg}
+          >
+            <Ionicons name={tool.icon} size={22} color={colors.surface} />
+          </LinearGradient>
+          {tool.badge != null ? (
+            <View style={styles.toolBadge}>
+              <Text style={styles.toolBadgeText}>{tool.badge}</Text>
+            </View>
+          ) : null}
         </View>
-        {tool.badge != null ? (
-          <View style={styles.toolBadge}>
-            <Text style={styles.toolBadgeText}>{tool.badge}</Text>
-          </View>
-        ) : null}
-      </View>
-      <Text style={styles.toolLabel}>{tool.label}</Text>
-      <Text style={styles.toolDescription}>{tool.description}</Text>
+        <Text style={styles.toolLabel}>{tool.label}</Text>
+        <Text style={styles.toolDescription}>{tool.description}</Text>
+      </LinearGradient>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
-  toolTile: {
+  toolTileWrap: {
     width: "47.8%",
-    backgroundColor: colors.surface,
+  },
+  toolTile: {
     borderRadius: radii.input,
     padding: 14,
     alignItems: "flex-start",
     gap: 6,
     borderWidth: 1,
-    borderColor: colors.border,
     minHeight: 132,
     ...shadows.badge,
   },
@@ -56,6 +69,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
+    ...shadows.badge,
   },
   toolBadge: {
     position: "absolute",

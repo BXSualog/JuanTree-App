@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import { SESSION_DAYS, type AuthUser } from "@juantreeph/shared";
+import { SESSION_DAYS, type AuthUser } from "@aquillarai/shared";
 
 const ACCESS_EXPIRY = "15m";
 

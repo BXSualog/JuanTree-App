@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import DISEASE_MULTILABEL_KEYS, MANIFESTS_ROOT, PROCESSED_ROOT  # noqa: E402
-from jtp_ml.dataset import write_manifest  # noqa: E402
+from aquillarai_ml.config import DISEASE_MULTILABEL_KEYS, MANIFESTS_ROOT, PROCESSED_ROOT  # noqa: E402
+from aquillarai_ml.dataset import write_manifest  # noqa: E402
 
 
 def _normalize_disease_keys(raw: object) -> list[str]:

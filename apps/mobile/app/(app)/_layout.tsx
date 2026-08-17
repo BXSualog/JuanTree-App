@@ -43,6 +43,7 @@ export default function AppLayout() {
         <Stack.Screen name="species-compare" />
         <Stack.Screen name="native-images" />
         <Stack.Screen name="inoculation-ai" />
+        <Stack.Screen name="training" />
       </Stack>
     </NotificationsProvider>
   );

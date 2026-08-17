@@ -51,6 +51,7 @@ model User {
   fullName     String     @map("full_name")
   phone        String?
   profileImageUrl String? @map("profile_image_url")
+  notificationPrefsJson Json? @map("notification_prefs_json")
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)
   createdAt    DateTime   @default(now()) @map("created_at")
@@ -64,6 +65,7 @@ model User {
   fieldVisits           FieldVisit[]
   treesUpdated          Tree[]              @relation("TreesUpdated")
   notifications         Notification[]
+  devicePushTokens      DevicePushToken[]
   investorConversations Conversation[]      @relation("InvestorConversations")
   stewardConversations  Conversation[]      @relation("StewardConversations")
   messagesSent          Message[]
@@ -287,6 +289,21 @@ model Notification {
 
   @@index([userId])
   @@map("notifications")
+}
+
+model DevicePushToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String
+  platform  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, token])
+  @@index([userId])
+  @@map("device_push_tokens")
 }
 
 model Conversation {

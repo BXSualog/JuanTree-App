@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HubScreenHeader } from "../../../components/HubScreenHeader";
 import { shadows } from "../../../constants/shadows";
 import {
   formatFullScientificName,
@@ -22,6 +23,7 @@ import {
 } from "../../../constants/speciesReferenceImages";
 import {
   getSpeciesCardTheme,
+  PAGE_CHROME,
   TAG_THEMES,
 } from "../../../constants/nativeImagesTheme";
 import { colors, layout, radii } from "../../../constants/theme";
@@ -43,34 +45,21 @@ export default function NativeImagesScreen() {
 
   return (
     <View style={styles.root}>
-      <View
-        style={[
-          styles.headerNav,
-          { paddingTop: insets.top + layout.headerPaddingTop },
-        ]}
-      >
-        <View style={styles.headerRow}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="chevron-back" size={22} color={colors.surface} />
-          </Pressable>
-          <View style={styles.headerCenter}>
-            <View style={styles.headerTitleRow}>
-              <Ionicons name="images" size={18} color={colors.sage} />
-              <Text style={styles.headerTitle}>Native Images</Text>
-            </View>
-            <Text style={styles.headerSub}>
-              Philippine reference atlas for field identification
-            </Text>
-          </View>
-          <View style={styles.headerBtnSpacer} />
-        </View>
+      <LinearGradient
+        colors={["#F7FCF8", colors.background, "#ECF7F0"]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={styles.bgDecor} pointerEvents="none">
+        <View style={[styles.bgOrb, styles.bgOrbTop]} />
+        <View style={[styles.bgOrb, styles.bgOrbBottom]} />
       </View>
+
+      <HubScreenHeader
+        icon="images"
+        title="Native Images"
+        subtitle="Philippine reference atlas for field identification"
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -81,27 +70,68 @@ export default function NativeImagesScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        <LinearGradient
+          colors={["#F3FAF6", "#E8F5EC", "#DFF2E6"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.heroBanner, { borderColor: PAGE_CHROME.search.outer }]}
+        >
+          <View style={styles.heroDecor} pointerEvents="none">
+            <View style={styles.heroOrb} />
+          </View>
+          <View style={styles.heroIconWrap}>
+            <Ionicons name="leaf" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.heroCopy}>
+            <Text style={styles.heroTitle}>Field identification atlas</Text>
+            <Text style={styles.heroText}>
+              Browse leaf, bark, and canopy reference photos for Philippine native
+              trees — works offline in the field.
+            </Text>
+          </View>
+        </LinearGradient>
+
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{species.length}</Text>
-            <Text style={styles.statLabel}>Species</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{totalPhotos}</Text>
-            <Text style={styles.statLabel}>Reference photos</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCard}>
-            <Ionicons name="cloud-offline-outline" size={18} color={colors.primary} />
-            <Text style={styles.statLabel}>Offline-ready</Text>
-          </View>
+          <StatPill
+            icon="git-network-outline"
+            value={String(species.length)}
+            label="Species"
+            colors={["#F3FAF6", "#E4F3EA"]}
+            accent="#40916C"
+            border={PAGE_CHROME.search.outer}
+          />
+          <StatPill
+            icon="images-outline"
+            value={String(totalPhotos)}
+            label="Photos"
+            colors={["#F4FAFF", "#E0F2FE"]}
+            accent="#0284C7"
+            border={PAGE_CHROME.section.outer}
+          />
+          <StatPill
+            icon="cloud-offline-outline"
+            value="✓"
+            label="Offline"
+            colors={["#FFFCF5", "#FEF3C7"]}
+            accent="#B45309"
+            border={PAGE_CHROME.footer.outer}
+          />
         </View>
 
-        <View style={styles.searchWrap}>
-          <View style={styles.searchIconWrap}>
+        <LinearGradient
+          colors={["#FFFFFF", "#F8FCF9"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.searchWrap, { borderColor: PAGE_CHROME.search.outer }]}
+        >
+          <LinearGradient
+            colors={["#E9F7EC", "#D8F3DC"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.searchIconWrap, { borderColor: PAGE_CHROME.search.inner }]}
+          >
             <Ionicons name="search-outline" size={17} color={colors.primary} />
-          </View>
+          </LinearGradient>
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -122,11 +152,12 @@ export default function NativeImagesScreen() {
               <Ionicons name="close-circle" size={18} color={colors.textMuted} />
             </Pressable>
           ) : null}
-        </View>
+        </LinearGradient>
 
         <View style={styles.chipRow}>
-          <Chip icon="location-outline" label="PH native species" />
-          <Chip icon="leaf-outline" label="Field identification" />
+          <Chip icon="location-outline" label="PH native species" tint="green" />
+          <Chip icon="leaf-outline" label="Field identification" tint="blue" />
+          <Chip icon="camera-outline" label="Leaf · Bark · Canopy" tint="amber" />
         </View>
 
         <View style={styles.sectionHeader}>
@@ -137,9 +168,14 @@ export default function NativeImagesScreen() {
         </View>
 
         {species.length === 0 ? (
-          <View style={styles.emptyWrap}>
+          <LinearGradient
+            colors={["#FAF5FF", "#F5F3FF", "#EDE9FE"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.emptyWrap}
+          >
             <View style={styles.emptyIconWrap}>
-              <Ionicons name="search-outline" size={26} color={colors.primary} />
+              <Ionicons name="search-outline" size={26} color="#7C3AED" />
             </View>
             <Text style={styles.emptyTitle}>No matches found</Text>
             <Text style={styles.emptyText}>
@@ -153,7 +189,7 @@ export default function NativeImagesScreen() {
                 <Text style={styles.emptyBtnText}>Clear search</Text>
               </Pressable>
             ) : null}
-          </View>
+          </LinearGradient>
         ) : (
           <View style={styles.grid}>
             {species.map((sp) => (
@@ -162,35 +198,99 @@ export default function NativeImagesScreen() {
           </View>
         )}
 
-        <View style={styles.footerNote}>
-          <View style={styles.footerIconWrap}>
+        <LinearGradient
+          colors={["#FFFCF5", "#FFF7E8"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.footerNote, { borderColor: PAGE_CHROME.footer.outer }]}
+        >
+          <LinearGradient
+            colors={["#FFFFFF", "#FEF9E7"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.footerIconWrap, { borderColor: PAGE_CHROME.footer.inner }]}
+          >
             <Ionicons
               name="information-circle-outline"
               size={15}
-              color={colors.primary}
+              color="#B45309"
             />
-          </View>
+          </LinearGradient>
           <Text style={styles.footerText}>
             Reference photos support field identification. Replace with
             plantation-verified photos as your library grows.
           </Text>
-        </View>
+        </LinearGradient>
       </ScrollView>
     </View>
+  );
+}
+
+function StatPill({
+  icon,
+  value,
+  label,
+  colors: gradientColors,
+  accent,
+  border,
+}: {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  value: string;
+  label: string;
+  colors: readonly [string, string];
+  accent: string;
+  border: string;
+}) {
+  return (
+    <LinearGradient
+      colors={[...gradientColors]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.statPill, { borderColor: border }]}
+    >
+      <View style={[styles.statPillIcon, { backgroundColor: `${accent}18` }]}>
+        <Ionicons name={icon} size={14} color={accent} />
+      </View>
+      <Text style={[styles.statValue, { color: accent }]}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </LinearGradient>
   );
 }
 
 function Chip({
   icon,
   label,
+  tint,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   label: string;
+  tint: "green" | "blue" | "amber";
 }) {
+  const tintStyle =
+    tint === "blue"
+      ? styles.chipBlue
+      : tint === "amber"
+        ? styles.chipAmber
+        : styles.chipGreen;
+
   return (
-    <View style={styles.chip}>
-      <Ionicons name={icon} size={11} color={colors.primary} />
-      <Text style={styles.chipText}>{label}</Text>
+    <View style={[styles.chip, tintStyle]}>
+      <Ionicons
+        name={icon}
+        size={11}
+        color={
+          tint === "blue" ? "#0284C7" : tint === "amber" ? "#B45309" : colors.primary
+        }
+      />
+      <Text
+        style={[
+          styles.chipText,
+          tint === "blue" && styles.chipTextBlue,
+          tint === "amber" && styles.chipTextAmber,
+        ]}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
@@ -207,6 +307,7 @@ function SpeciesGridCard({ species: sp }: { species: NativeSpeciesCatalog }) {
 
   return (
     <View style={[styles.card, { borderColor: theme.border }]}>
+      <View style={[styles.cardAccentBar, { backgroundColor: theme.accent }]} />
       <Pressable
         style={({ pressed }) => [pressed && styles.pressed]}
         onPress={openDetail}
@@ -216,29 +317,42 @@ function SpeciesGridCard({ species: sp }: { species: NativeSpeciesCatalog }) {
         <View style={styles.cardImageWrap}>
           <Image source={sp.heroSource} style={styles.cardImage} resizeMode="cover" />
           <LinearGradient
-            colors={["transparent", "rgba(27, 67, 50, 0.42)"]}
+            colors={["transparent", "rgba(27, 67, 50, 0.55)"]}
             style={styles.cardImageGradient}
           />
-          <View style={[styles.photoCountPill, { borderColor: theme.pillBorder }]}>
+          <View style={styles.cardImageOverlay}>
+            <Text style={styles.cardImageTitle}>{sp.common}</Text>
+            {sp.commonAliases?.[0] ? (
+              <Text style={styles.cardImageAlias}>also {sp.commonAliases[0]}</Text>
+            ) : null}
+          </View>
+          <LinearGradient
+            colors={[...theme.photoPill]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.photoCountPill, { borderColor: theme.pillBorder }]}
+          >
             <Ionicons name="images-outline" size={11} color={theme.accent} />
             <Text style={[styles.photoCount, { color: theme.accent }]}>
               {sp.photos.length} photo{sp.photos.length !== 1 ? "s" : ""}
             </Text>
-          </View>
+          </LinearGradient>
         </View>
 
-        <View style={styles.cardBody}>
+        <LinearGradient
+          colors={[...theme.gradient]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.cardBody}
+        >
           <View style={styles.cardTop}>
             <View style={styles.cardTitles}>
-              <Text style={styles.cardCommon}>{sp.common}</Text>
-              {sp.commonAliases?.[0] ? (
-                <Text style={styles.cardAlias}>also {sp.commonAliases[0]}</Text>
-              ) : null}
               <ScientificNameText
                 name={sp.scientificName}
                 author={sp.scientificAuthor}
                 style={styles.cardScientific}
               />
+              <Text style={styles.cardFamily}>{sp.family}</Text>
             </View>
             {!sp.live ? (
               <View style={styles.soonBadge}>
@@ -248,10 +362,15 @@ function SpeciesGridCard({ species: sp }: { species: NativeSpeciesCatalog }) {
           </View>
 
           {sp.isFragranceSpecies ? (
-            <View style={styles.fragranceBadge}>
+            <LinearGradient
+              colors={["#FFFBF5", "#FEF3C7"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.fragranceBadge, { borderColor: PAGE_CHROME.fragrance }]}
+            >
               <Ionicons name="sparkles" size={10} color="#B45309" />
               <Text style={styles.fragranceText}>Fragrance species</Text>
-            </View>
+            </LinearGradient>
           ) : null}
 
           <View style={styles.tagRow}>
@@ -264,25 +383,37 @@ function SpeciesGridCard({ species: sp }: { species: NativeSpeciesCatalog }) {
           </View>
 
           <View style={styles.cardAction}>
-            <Text style={styles.cardActionText}>View reference photos</Text>
-            <View style={[styles.cardActionIcon, { backgroundColor: `${theme.accent}14` }]}>
+            <Text style={[styles.cardActionText, { color: theme.accent }]}>
+              View reference photos
+            </Text>
+            <LinearGradient
+              colors={[`${theme.accent}22`, `${theme.accent}10`]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.cardActionIcon, { borderColor: theme.softBorder }]}
+            >
               <Ionicons name="arrow-forward" size={14} color={theme.accent} />
-            </View>
+            </LinearGradient>
           </View>
-        </View>
+        </LinearGradient>
       </Pressable>
 
-      <View style={styles.cardFooter}>
+      <LinearGradient
+        colors={["#FAFCFB", "#F3F7F4"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.cardFooter, { borderTopColor: theme.softBorder }]}
+      >
         <Pressable
           style={({ pressed }) => [styles.wikiLink, pressed && styles.pressed]}
           onPress={() => Linking.openURL(sp.wikipediaUrl).catch(() => {})}
           accessibilityRole="link"
           accessibilityLabel={`Read about ${sp.common} on Wikipedia`}
         >
-          <Ionicons name="open-outline" size={13} color={colors.primaryLight} />
-          <Text style={styles.wikiLinkText}>Wikipedia</Text>
+          <Ionicons name="open-outline" size={13} color={theme.accent} />
+          <Text style={[styles.wikiLinkText, { color: theme.accent }]}>Wikipedia</Text>
         </Pressable>
-      </View>
+      </LinearGradient>
     </View>
   );
 }
@@ -307,55 +438,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  headerNav: {
-    backgroundColor: colors.primaryDark,
-    paddingHorizontal: layout.screenPaddingX,
-    paddingBottom: 14,
-    borderBottomLeftRadius: radii.input,
-    borderBottomRightRadius: radii.input,
-    ...shadows.badge,
+  bgDecor: {
+    ...StyleSheet.absoluteFill,
+    overflow: "hidden",
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+  bgOrb: {
+    position: "absolute",
+    borderRadius: 999,
+    backgroundColor: colors.watermark,
   },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
+  bgOrbTop: {
+    width: 220,
+    height: 220,
+    top: 80,
+    right: -70,
   },
-  headerTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: colors.surface,
-    letterSpacing: 0.1,
-  },
-  headerSub: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "rgba(255,255,255,0.72)",
-    textAlign: "center",
-    lineHeight: 16,
-  },
-  headerBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.14)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  headerBtnSpacer: {
-    width: 36,
-    height: 36,
+  bgOrbBottom: {
+    width: 180,
+    height: 180,
+    bottom: 120,
+    left: -60,
+    backgroundColor: "rgba(149, 213, 178, 0.08)",
   },
   scroll: { flex: 1 },
   content: {
@@ -363,26 +466,78 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     gap: 14,
   },
-  statsRow: {
+  heroBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radii.input,
+    gap: 14,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    padding: 16,
+    overflow: "hidden",
+    ...shadows.card,
+  },
+  heroDecor: {
+    ...StyleSheet.absoluteFill,
+  },
+  heroOrb: {
+    position: "absolute",
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "rgba(116, 198, 157, 0.14)",
+    top: -30,
+    right: -20,
+  },
+  heroIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: "rgba(255,255,255,0.82)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: PAGE_CHROME.search.inner,
     ...shadows.badge,
   },
-  statCard: {
+  heroCopy: {
+    flex: 1,
+    gap: 4,
+  },
+  heroTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
+    letterSpacing: -0.2,
+  },
+  heroText: {
+    fontSize: 12,
+    color: colors.textMuted,
+    lineHeight: 17,
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  statPill: {
     flex: 1,
     alignItems: "center",
     gap: 4,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    ...shadows.badge,
+  },
+  statPillIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
   },
   statValue: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "800",
-    color: colors.text,
   },
   statLabel: {
     fontSize: 10,
@@ -390,19 +545,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: "center",
   },
-  statDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: colors.border,
-  },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: colors.surface,
     borderRadius: radii.input,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
     ...shadows.badge,
@@ -411,9 +559,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: colors.mintSoft,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
   },
   searchInput: {
     flex: 1,
@@ -429,17 +577,33 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: colors.mintSoft,
     borderRadius: radii.badge,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: colors.border,
+  },
+  chipGreen: {
+    backgroundColor: "#F3FAF6",
+    borderColor: "rgba(183, 228, 199, 0.52)",
+  },
+  chipBlue: {
+    backgroundColor: "#F4FAFF",
+    borderColor: "rgba(186, 230, 253, 0.5)",
+  },
+  chipAmber: {
+    backgroundColor: "#FFFCF5",
+    borderColor: "rgba(253, 230, 138, 0.48)",
   },
   chipText: {
     fontSize: 10,
     fontWeight: "700",
     color: colors.primaryDark,
+  },
+  chipTextBlue: {
+    color: "#0284C7",
+  },
+  chipTextAmber: {
+    color: "#B45309",
   },
   sectionHeader: {
     flexDirection: "row",
@@ -476,10 +640,19 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     overflow: "hidden",
     borderWidth: 1,
+    position: "relative",
     ...shadows.card,
   },
+  cardAccentBar: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    zIndex: 2,
+  },
   cardImageWrap: {
-    height: 148,
+    height: 168,
     position: "relative",
   },
   cardImage: {
@@ -487,16 +660,36 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   cardImageGradient: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
+  },
+  cardImageOverlay: {
+    position: "absolute",
+    left: 14,
+    right: 14,
+    bottom: 12,
+    gap: 2,
+  },
+  cardImageTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: colors.surface,
+    letterSpacing: -0.3,
+    textShadowColor: "rgba(27, 67, 50, 0.35)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
+  cardImageAlias: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "rgba(255,255,255,0.82)",
   },
   photoCountPill: {
     position: "absolute",
-    bottom: 10,
+    top: 10,
     right: 10,
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(255,255,255,0.94)",
     borderRadius: radii.badge,
     paddingHorizontal: 9,
     paddingVertical: 5,
@@ -513,21 +706,18 @@ const styles = StyleSheet.create({
   },
   cardTitles: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
-  cardCommon: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.text,
-    letterSpacing: -0.2,
-  },
-  cardAlias: {
+  cardFamily: {
     fontSize: 11,
+    fontStyle: "italic",
     color: colors.textMuted,
+    fontWeight: "500",
   },
   cardScientific: {
-    fontSize: 12,
-    color: colors.textMuted,
+    fontSize: 13,
+    color: colors.text,
+    fontWeight: "600",
   },
   cardAction: {
     flexDirection: "row",
@@ -536,12 +726,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopColor: "rgba(45, 106, 79, 0.12)",
   },
   cardActionText: {
     fontSize: 13,
     fontWeight: "700",
-    color: colors.primary,
   },
   cardActionIcon: {
     width: 28,
@@ -549,13 +738,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
   },
   cardFooter: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: colors.inputBg,
   },
   wikiLink: {
     flexDirection: "row",
@@ -566,7 +754,6 @@ const styles = StyleSheet.create({
   wikiLinkText: {
     fontSize: 12,
     fontWeight: "600",
-    color: colors.primaryLight,
   },
   soonBadge: {
     backgroundColor: colors.mintSoft,
@@ -587,12 +774,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     alignSelf: "flex-start",
-    backgroundColor: "#FFFBF5",
     borderRadius: radii.badge,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: "rgba(253, 230, 138, 0.5)",
   },
   fragranceText: {
     fontSize: 10,
@@ -623,19 +808,21 @@ const styles = StyleSheet.create({
     paddingVertical: 36,
     paddingHorizontal: 24,
     gap: 8,
-    backgroundColor: colors.surface,
     borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: PAGE_CHROME.empty.outer,
+    overflow: "hidden",
   },
   emptyIconWrap: {
     width: 56,
     height: 56,
     borderRadius: 20,
-    backgroundColor: colors.mintSoft,
+    backgroundColor: "#FAF5FF",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
+    borderWidth: 1,
+    borderColor: PAGE_CHROME.empty.inner,
   },
   emptyTitle: {
     fontSize: 16,
@@ -666,21 +853,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
-    backgroundColor: colors.mintSoft,
     borderRadius: radii.input,
     padding: 12,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   footerIconWrap: {
     width: 28,
     height: 28,
     borderRadius: 10,
-    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: colors.border,
   },
   footerText: {
     flex: 1,

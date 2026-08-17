@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import (  # noqa: E402
+from aquillarai_ml.config import (  # noqa: E402
     BATCH_SIZE,
     DISEASE_MULTILABEL_KEYS,
     MANIFESTS_ROOT,
@@ -23,9 +23,9 @@ from jtp_ml.config import (  # noqa: E402
     PROCESSED_ROOT,
     REPORTS_ROOT,
 )
-from jtp_ml.dataset import DiseaseMultilabelDataset, SpeciesFolderDataset  # noqa: E402
-from jtp_ml.models import build_multilabel_classifier  # noqa: E402
-from jtp_ml.train_utils import (  # noqa: E402
+from aquillarai_ml.dataset import DiseaseMultilabelDataset, SpeciesFolderDataset  # noqa: E402
+from aquillarai_ml.models import build_multilabel_classifier  # noqa: E402
+from aquillarai_ml.train_utils import (  # noqa: E402
     evaluate_multilabel,
     get_device,
     save_checkpoint,
@@ -33,7 +33,7 @@ from jtp_ml.train_utils import (  # noqa: E402
     set_seed,
     train_one_epoch,
 )
-from jtp_ml.transforms import eval_transforms, train_transforms  # noqa: E402
+from aquillarai_ml.transforms import eval_transforms, train_transforms  # noqa: E402
 
 
 def _build_from_folders(split: str, transform):

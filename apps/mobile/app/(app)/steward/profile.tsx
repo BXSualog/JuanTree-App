@@ -97,10 +97,10 @@ export default function StewardProfileScreen() {
       />
 
       <Text style={styles.groupLabel}>Legal</Text>
-      <MenuItem icon="document-text-outline" label="Privacy policy" onPress={() => Linking.openURL("https://juantreeph.com/privacy")} />
-      <MenuItem icon="document-outline" label="Terms of service" onPress={() => Linking.openURL("https://juantreeph.com/terms")} />
+      <MenuItem icon="document-text-outline" label="Privacy policy" onPress={() => Linking.openURL("https://aquillarai.com/privacy")} />
+      <MenuItem icon="document-outline" label="Terms of service" onPress={() => Linking.openURL("https://aquillarai.com/terms")} />
 
-      <Text style={styles.version}>JuanTreePH v{appVersion}</Text>
+      <Text style={styles.version}>AquillarAi v{appVersion}</Text>
 
       <Pressable style={[styles.menuItem, styles.logout]} onPress={showLogoutConfirm}>
         <View style={[styles.menuIcon, styles.logoutIcon]}>

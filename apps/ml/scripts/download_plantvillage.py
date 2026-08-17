@@ -15,7 +15,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import RAW_ROOT  # noqa: E402
+from aquillarai_ml.config import RAW_ROOT  # noqa: E402
 
 # Public GitHub mirror of PlantVillage color dataset (subset)
 PLANTVILLAGE_ZIP = (

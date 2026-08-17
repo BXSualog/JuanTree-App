@@ -20,8 +20,8 @@
     <div v-if="!loading" class="map-stats">
       <div class="map-stat"><span class="map-stat__value">{{ plots.length }}</span><span class="map-stat__label">Plots</span></div>
       <div class="map-stat"><span class="map-stat__value">{{ trees.length }}</span><span class="map-stat__label">Trees</span></div>
-      <div class="map-stat"><span class="map-stat__value map-stat__value--risk">{{ atRiskCount }}</span><span class="map-stat__label">At risk</span></div>
-      <span class="map-legend"><i class="dot ok"></i>Healthy <i class="dot watch"></i>Monitoring <i class="dot risk"></i>At risk</span>
+      <div class="map-stat"><span class="map-stat__value map-stat__value--risk">{{ atRiskCount }}</span><span class="map-stat__label">Intensive Care</span></div>
+      <span class="map-legend"><i class="dot ok"></i>Healthy <i class="dot watch"></i>Due Care <i class="dot risk"></i>Intensive Care</span>
     </div>
 
     <section class="admin-card map-shell">
@@ -184,9 +184,9 @@ function statusTheme(status: string) {
     case "HEALTHY":
       return { accent: "#52B788", soft: "#e8f8ef", text: "#1b7a3d", label: "Healthy" };
     case "MONITORING":
-      return { accent: "#F4A261", soft: "#fff4e8", text: "#c45d12", label: "Monitoring" };
+      return { accent: "#F4A261", soft: "#fff4e8", text: "#c45d12", label: "Due Care" };
     case "AT_RISK":
-      return { accent: "#E63946", soft: "#fdeced", text: "#b42318", label: "At risk" };
+      return { accent: "#E63946", soft: "#fdeced", text: "#b42318", label: "Intensive Care" };
     default:
       return { accent: "#8fa89a", soft: "#f3f5f4", text: "#64748b", label: "Dead" };
   }
@@ -226,7 +226,7 @@ function treePhotoUrl(url: string | null) {
 function plotPopupHtml(plot: MapPlot) {
   const investors = plot.investors.length
     ? plot.investors.map((i) => `${i.fullName} (${i.hectaresOwned} ha)`).join("<br>")
-    : "No investors";
+    : "No co-planters";
   return `<strong>${plot.name}</strong><br>${plot.hectares} ha · ${plot.treeCount} trees<br>${plot.healthyCount}/${plot.monitoringCount}/${plot.atRiskCount} health<br>${investors}`;
 }
 

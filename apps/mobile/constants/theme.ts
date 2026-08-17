@@ -25,6 +25,7 @@ export const radii = {
   input: 16,
   button: 999,
   badge: 999,
+  pill: 999,
 };
 
 export const layout = {

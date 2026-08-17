@@ -1,15 +1,14 @@
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { router } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderTopPadding } from "../../lib/screenInsets";
 import type { ComponentProps } from "react";
+import { HubScreenHeader } from "../../components/HubScreenHeader";
 import { shadows } from "../../constants/shadows";
 import { colors, layout, radii } from "../../constants/theme";
 
@@ -165,31 +164,18 @@ const UPCOMING_WINDOWS: InoculationWindow[] = [
 
 export default function AquilariaScreen() {
   const insets = useSafeAreaInsets();
-  const topPadding = useHeaderTopPadding();
   const totalTrees = Object.values(PHASES).reduce((s, p) => s + p.count, 0);
   const inoculatedCount =
     PHASES.active.count + PHASES.post.count + PHASES.resin.count + PHASES.harvest.count;
   const inoculatedPct = Math.round((inoculatedCount / totalTrees) * 100);
 
   return (
-    <View style={[styles.root, { paddingTop: topPadding }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="chevron-back" size={22} color={colors.surface} />
-        </Pressable>
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerEyebrow}>Aquilaria malaccensis</Text>
-          <Text style={styles.headerTitle}>Agarwood Module</Text>
-        </View>
-        <View style={styles.headerSpacer} />
-      </View>
+    <View style={styles.root}>
+      <LinearGradient
+        colors={["#F7FCF8", colors.background, "#ECF7F0"]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -199,19 +185,27 @@ export default function AquilariaScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Overview stats */}
-        <View style={styles.overviewRow}>
-          <OverviewStat value={`${totalTrees}`} label="Total Trees" icon="leaf" color={colors.sage} />
-          <View style={styles.overviewDivider} />
-          <OverviewStat value={`${inoculatedPct}%`} label="Inoculated" icon="flask-outline" color="#C8D8FF" />
-          <View style={styles.overviewDivider} />
-          <OverviewStat value="88%" label="Avg Health" icon="heart-outline" color={colors.healthy} />
-          <View style={styles.overviewDivider} />
-          <OverviewStat value="4.2 yr" label="Avg Age" icon="time-outline" color={colors.sage} />
+        <HubScreenHeader
+          icon="leaf"
+          title="Agarwood Module"
+          subtitle="Aquilaria malaccensis · inoculation & resin pipeline"
+        />
+
+        <View style={styles.body}>
+        <View style={styles.statsRow}>
+          <StatPill icon="leaf" value={String(totalTrees)} label="Trees" colors={["#F3FAF6", "#E4F3EA"]} accent={colors.primary} border="rgba(183, 228, 199, 0.52)" />
+          <StatPill icon="flask-outline" value={`${inoculatedPct}%`} label="Inoculated" colors={["#F5F3FF", "#EDE9FE"]} accent="#7C3AED" border="rgba(216, 180, 254, 0.48)" />
+          <StatPill icon="heart-outline" value="88%" label="Health" colors={["#FFFCF5", "#FEF3C7"]} accent="#B45309" border="rgba(253, 230, 138, 0.48)" />
+          <StatPill icon="time-outline" value="4.2" label="Avg age" colors={["#F4FAFF", "#E0F2FE"]} accent="#0284C7" border="rgba(186, 230, 253, 0.5)" />
         </View>
 
         {/* Inoculation Phase Pipeline */}
-        <View style={styles.card}>
+        <LinearGradient
+          colors={["#FFFFFF", "#F8FCF9"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.card}
+        >
           <View style={styles.cardHeader}>
             <Ionicons name="git-branch-outline" size={16} color={colors.primary} />
             <Text style={styles.cardTitle}>Inoculation Phase Pipeline</Text>
@@ -270,10 +264,15 @@ export default function AquilariaScreen() {
               );
             })}
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Resin Development Proxies */}
-        <View style={styles.card}>
+        <LinearGradient
+          colors={["#FAF5FF", "#F5F3FF", "#EDE9FE"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.card, styles.resinSectionCard]}
+        >
           <View style={styles.cardHeader}>
             <Ionicons name="sparkles" size={16} color="#9B6FD4" />
             <Text style={styles.cardTitle}>Resin Development Proxies</Text>
@@ -286,10 +285,15 @@ export default function AquilariaScreen() {
               <ResinProxyCard key={proxy.label} proxy={proxy} />
             ))}
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Inoculation Windows */}
-        <View style={styles.card}>
+        <LinearGradient
+          colors={["#FFFFFF", "#FAF8FF"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.card}
+        >
           <View style={styles.cardHeader}>
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
             <Text style={styles.cardTitle}>Upcoming Inoculation Windows</Text>
@@ -297,10 +301,15 @@ export default function AquilariaScreen() {
           {UPCOMING_WINDOWS.map((w) => (
             <WindowRow key={w.treeId} window={w} />
           ))}
-        </View>
+        </LinearGradient>
 
         {/* Yield Forecast */}
-        <View style={styles.yieldCard}>
+        <LinearGradient
+          colors={["#1B4332", "#2D6A4F", "#40916C"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.yieldCard}
+        >
           <View style={styles.yieldHeader}>
             <Ionicons name="trending-up" size={18} color={colors.sage} />
             <Text style={styles.yieldTitle}>Yield Forecast</Text>
@@ -348,36 +357,50 @@ export default function AquilariaScreen() {
               ))}
             </View>
           </View>
+        </LinearGradient>
         </View>
-
       </ScrollView>
     </View>
   );
 }
 
-function OverviewStat({
+function StatPill({
+  icon,
   value,
   label,
-  icon,
-  color,
+  colors: gradientColors,
+  accent,
+  border,
 }: {
+  icon: IoniconName;
   value: string;
   label: string;
-  icon: IoniconName;
-  color: string;
+  colors: readonly [string, string];
+  accent: string;
+  border: string;
 }) {
   return (
-    <View style={styles.overviewStat}>
-      <Ionicons name={icon} size={14} color={color} />
-      <Text style={[styles.overviewValue, { color }]}>{value}</Text>
-      <Text style={styles.overviewLabel}>{label}</Text>
-    </View>
+    <LinearGradient
+      colors={[...gradientColors]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.statPill, { borderColor: border }]}
+    >
+      <Ionicons name={icon} size={13} color={accent} />
+      <Text style={[styles.statValue, { color: accent }]}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </LinearGradient>
   );
 }
 
 function ResinProxyCard({ proxy }: { proxy: ResinProxy }) {
   return (
-    <View style={styles.proxyCard}>
+    <LinearGradient
+      colors={["rgba(255,255,255,0.82)", "rgba(255,255,255,0.62)"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.proxyCard}
+    >
       <View style={styles.proxyTop}>
         <View style={[styles.proxyIconWrap, { backgroundColor: `${proxy.color}18` }]}>
           <Ionicons name={proxy.icon} size={14} color={proxy.color} />
@@ -401,7 +424,7 @@ function ResinProxyCard({ proxy }: { proxy: ResinProxy }) {
         </View>
       )}
       <Text style={styles.proxyDesc}>{proxy.desc}</Text>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -427,89 +450,51 @@ function WindowRow({ window: w }: { window: InoculationWindow }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.background,
   },
-
-  /* Header — dark green */
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: layout.screenPaddingX,
-    paddingVertical: 12,
-    gap: 10,
-  },
-  headerBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerSpacer: {
-    width: 38,
-    height: 38,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-  },
-  headerEyebrow: {
-    fontSize: 11,
-    fontStyle: "italic",
-    color: "rgba(255,255,255,0.55)",
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.surface,
-  },
-
-  scroll: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
   content: {
+    gap: 0,
+  },
+  body: {
     paddingHorizontal: layout.screenPaddingX,
-    paddingTop: 16,
+    paddingTop: 14,
     gap: layout.cardGap,
   },
-
-  /* Overview row — sits on dark header, bleeds into scroll */
-  overviewRow: {
+  statsRow: {
     flexDirection: "row",
-    backgroundColor: colors.primaryDark,
-    marginHorizontal: -layout.screenPaddingX,
-    marginTop: -16,
-    paddingHorizontal: layout.screenPaddingX,
-    paddingTop: 4,
-    paddingBottom: 20,
+    flexWrap: "wrap",
+    gap: 10,
   },
-  overviewStat: {
-    flex: 1,
+  statPill: {
+    width: "47%",
+    flexGrow: 1,
     alignItems: "center",
     gap: 3,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    ...shadows.badge,
   },
-  overviewValue: {
+  statValue: {
     fontSize: 16,
     fontWeight: "800",
   },
-  overviewLabel: {
+  statLabel: {
     fontSize: 10,
     fontWeight: "600",
-    color: "rgba(255,255,255,0.45)",
-    textAlign: "center",
+    color: colors.textMuted,
   },
-  overviewDivider: {
-    width: 1,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    marginVertical: 6,
-  },
-
-  /* Card */
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radii.card,
     padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(183, 228, 199, 0.36)",
     ...shadows.card,
+  },
+  resinSectionCard: {
+    borderColor: "rgba(216, 180, 254, 0.42)",
   },
   cardHeader: {
     flexDirection: "row",
@@ -643,10 +628,11 @@ const styles = StyleSheet.create({
   },
   proxyCard: {
     width: "47%",
-    backgroundColor: colors.background,
     borderRadius: 16,
     padding: 14,
     gap: 6,
+    borderWidth: 1,
+    borderColor: "rgba(216, 180, 254, 0.28)",
   },
   proxyTop: {
     flexDirection: "row",
@@ -733,10 +719,10 @@ const styles = StyleSheet.create({
 
   /* Yield forecast card */
   yieldCard: {
-    backgroundColor: colors.primaryDark,
     borderRadius: radii.card,
     padding: 20,
     gap: 16,
+    overflow: "hidden",
     ...shadows.button,
   },
   yieldHeader: {

@@ -33,8 +33,8 @@ const RECENT_LIMIT = 5;
 
 const SUGGESTION_STATUS_COLORS: Record<string, { bg: string; color: string; label: string }> = {
   HEALTHY: { bg: "#E8F5E9", color: colors.healthy, label: "Healthy" },
-  MONITORING: { bg: "#FBF0CE", color: colors.monitoring, label: "Monitoring" },
-  AT_RISK: { bg: "#FDECEC", color: colors.atRisk, label: "At risk" },
+  MONITORING: { bg: "#FBF0CE", color: colors.monitoring, label: "Due Care" },
+  AT_RISK: { bg: "#FDECEC", color: colors.atRisk, label: "Intensive Care" },
   DEAD: { bg: "#F0F0F0", color: colors.textMuted, label: "Dead" },
 };
 
@@ -236,7 +236,7 @@ export default function StewardTreeTagLookupScreen() {
   const showEmptySuggestions = showSuggestions && !lookupLoading && suggestions.length === 0;
   const showSearchIdle = mode === "search" && !query.trim() && !selectedTree;
   const browseTrees = useMemo(
-    () => [...trees].sort((a, b) => a.tag.localeCompare(b.tag)).slice(0, 8),
+    (): ApiTree[] => [...trees].sort((a, b) => a.tag.localeCompare(b.tag)).slice(0, 8),
     [trees],
   );
 
@@ -529,7 +529,7 @@ export default function StewardTreeTagLookupScreen() {
                       key={`browse-${tree.id}`}
                       tree={tree}
                       query=""
-                      selected={selectedTree?.id === tree.id}
+                      selected={false}
                       isLast={index === browseTrees.length - 1}
                       onPress={() => selectTree(tree)}
                     />

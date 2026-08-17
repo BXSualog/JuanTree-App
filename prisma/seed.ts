@@ -71,16 +71,16 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
-      email: "admin@juantreeph.ph",
+      email: "admin@aquillarai.ph",
       passwordHash,
-      fullName: "JuanTree Admin",
+      fullName: "AquillarAi Admin",
       role: "ADMIN",
     },
   });
 
   const investor = await prisma.user.create({
     data: {
-      email: "investor@juantreeph.ph",
+      email: "investor@aquillarai.ph",
       passwordHash,
       fullName: "Brynn Santos",
       role: "INVESTOR",
@@ -89,7 +89,7 @@ async function main() {
 
   const steward = await prisma.user.create({
     data: {
-      email: "maria@juantreeph.ph",
+      email: "maria@aquillarai.ph",
       passwordHash,
       fullName: "Maria Steward",
       role: "STEWARD",
@@ -98,7 +98,7 @@ async function main() {
 
   const regularUser = await prisma.user.create({
     data: {
-      email: "user@juantreeph.ph",
+      email: "user@aquillarai.ph",
       passwordHash,
       fullName: "Ana Plant Doctor",
       role: "USER",
@@ -318,11 +318,11 @@ async function main() {
   console.log("");
   console.log("Demo accounts (password for all: Demo1234!)");
   console.log("  Regular user: " + regularUser.email);
-  console.log("  Investor:     investor@juantreeph.ph");
-  console.log("  Steward:      maria@juantreeph.ph");
-  console.log("  Admin:        admin@juantreeph.ph");
+  console.log("  Co-Planter:   investor@aquillarai.ph");
+  console.log("  Steward:      maria@aquillarai.ph");
+  console.log("  Admin:        admin@aquillarai.ph");
   console.log("");
-  console.log("Investor access codes (for regular users):");
+  console.log("Co-Planter access codes (for regular users):");
   console.log("  INVEST-2026-DEMO");
   console.log("  INVEST-BRYNN-01");
 }

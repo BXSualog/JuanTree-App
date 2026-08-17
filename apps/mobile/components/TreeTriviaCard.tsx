@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   decor: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   orbMint: {
     position: "absolute",

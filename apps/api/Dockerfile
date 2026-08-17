@@ -6,12 +6,12 @@ COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
 COPY prisma ./prisma
 
-RUN npm ci --workspace=@juantreeph/api --include-workspace-root
+RUN npm ci --workspace=@aquillarai/api --include-workspace-root
 
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 
-RUN npm run db:generate --workspace=@juantreeph/api || npx prisma generate
+RUN npm run db:generate --workspace=@aquillarai/api || npx prisma generate
 
 WORKDIR /app/apps/api
 EXPOSE 3001

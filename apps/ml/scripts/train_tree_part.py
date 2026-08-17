@@ -15,10 +15,10 @@ from torch.utils.data import DataLoader
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from jtp_ml.config import BATCH_SIZE, MODELS_ROOT, PROCESSED_ROOT, REPORTS_ROOT, TREE_PART_CLASSES  # noqa: E402
-from jtp_ml.dataset import SpeciesFolderDataset  # noqa: E402
-from jtp_ml.models import build_classifier  # noqa: E402
-from jtp_ml.train_utils import (  # noqa: E402
+from aquillarai_ml.config import BATCH_SIZE, MODELS_ROOT, PROCESSED_ROOT, REPORTS_ROOT, TREE_PART_CLASSES  # noqa: E402
+from aquillarai_ml.dataset import SpeciesFolderDataset  # noqa: E402
+from aquillarai_ml.models import build_classifier  # noqa: E402
+from aquillarai_ml.train_utils import (  # noqa: E402
     evaluate_classifier,
     get_device,
     save_checkpoint,
@@ -26,7 +26,7 @@ from jtp_ml.train_utils import (  # noqa: E402
     set_seed,
     train_one_epoch,
 )
-from jtp_ml.transforms import eval_transforms, train_transforms  # noqa: E402
+from aquillarai_ml.transforms import eval_transforms, train_transforms  # noqa: E402
 
 
 def main() -> None:

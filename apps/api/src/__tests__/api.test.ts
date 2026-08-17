@@ -4,11 +4,11 @@ import { createApp } from "../app";
 
 const app = createApp();
 
-describe("JuanTreePH API", () => {
+describe("AquillarAi API", () => {
   it("returns health status", async () => {
     const response = await request(app).get("/health");
     expect([200, 503]).toContain(response.status);
-    expect(response.body.service).toBe("juantreeph-api");
+    expect(response.body.service).toBe("aquillarai-api");
   });
 
   it("rejects unauthenticated admin access", async () => {
